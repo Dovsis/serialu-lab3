@@ -6,7 +6,6 @@ import Stars from "../components/Stars.jsx";
 import { ErrorState, SkeletonList } from "../components/States.jsx";
 import { formatDate } from "../constants.js";
 
-/** Pagrindinis puslapis: GET /api/dashboard (serialai + epizodai + apžvalgos + naudotojai) */
 export default function HomePage() {
   const { data, loading, error, reload } = useApi("/api/dashboard?limit=6");
   const { user } = useAuth();

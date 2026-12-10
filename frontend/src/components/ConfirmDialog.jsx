@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import Modal from "./Modal.jsx";
 
-/** Trynimo patvirtinimas modaliniame lange (vietoj narsykles confirm()) */
+// vietoj narsykles confirm()
 export default function ConfirmDialog({ open, title, message, confirmLabel = "Ištrinti", onConfirm, onClose }) {
   const [busy, setBusy] = useState(false);
 

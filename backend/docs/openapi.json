@@ -2219,8 +2219,7 @@
           "latest_reviews",
           "_links"
         ],
-        "title": "Dashboard",
-        "description": "Suvestine, sukonstruota is 4 esybiu: Series, Episode, Review, User."
+        "title": "Dashboard"
       },
       "DashboardTotals": {
         "properties": {
@@ -2528,8 +2527,7 @@
         "required": [
           "detail"
         ],
-        "title": "ErrorMessage",
-        "description": "Klaidos atsakymo formatas (404 ir pan.) - naudojamas OpenAPI dokumentacijoje."
+        "title": "ErrorMessage"
       },
       "HTTPValidationError": {
         "properties": {
@@ -2908,8 +2906,7 @@
           "email",
           "password"
         ],
-        "title": "RegisterRequest",
-        "description": "Registracija. Lauko \"role\" NERA - del extra=\"forbid\" bandymas ji nurodyti -> 422.\nTaip neleidziama teisiu eskalacija (pvz. {\"role\": \"admin\"})."
+        "title": "RegisterRequest"
       },
       "ReviewCreate": {
         "properties": {
@@ -2939,8 +2936,7 @@
           "rating",
           "content"
         ],
-        "title": "ReviewCreate",
-        "description": "Autorius NENURODOMAS - jis imamas is JWT zetono (sub). Bandymas atsiusti\n\"user_id\" -> 422 (extra=\"forbid\"), todel parasyti kito vardu neimanoma."
+        "title": "ReviewCreate"
       },
       "ReviewRead": {
         "properties": {
@@ -2975,6 +2971,21 @@
             "type": "integer",
             "title": "Series Id"
           },
+          "series_title": {
+            "type": "string",
+            "title": "Series Title"
+          },
+          "episode_title": {
+            "type": "string",
+            "title": "Episode Title"
+          },
+          "episode_code": {
+            "type": "string",
+            "title": "Episode Code",
+            "examples": [
+              "S01E01"
+            ]
+          },
           "user": {
             "$ref": "#/components/schemas/UserPublic"
           },
@@ -3004,6 +3015,9 @@
           "id",
           "episode_id",
           "series_id",
+          "series_title",
+          "episode_title",
+          "episode_code",
           "user",
           "created_at",
           "updated_at",
@@ -3039,8 +3053,7 @@
           "rating",
           "content"
         ],
-        "title": "ReviewUpdate",
-        "description": "Atnaujinti galima tik ivertinima ir teksta (ne autoriu ar epizoda)."
+        "title": "ReviewUpdate"
       },
       "RoleUpdate": {
         "properties": {
@@ -3062,8 +3075,7 @@
         "required": [
           "role"
         ],
-        "title": "RoleUpdate",
-        "description": "Administratorius keicia naudotojo rolę."
+        "title": "RoleUpdate"
       },
       "SeriesCreate": {
         "properties": {
@@ -3127,7 +3139,7 @@
               {
                 "type": "string",
                 "maxLength": 500,
-                "pattern": "^https?://"
+                "pattern": "^(https?://|/)\\S+$"
               },
               {
                 "type": "null"
@@ -3208,7 +3220,7 @@
               {
                 "type": "string",
                 "maxLength": 500,
-                "pattern": "^https?://"
+                "pattern": "^(https?://|/)\\S+$"
               },
               {
                 "type": "null"
@@ -3308,7 +3320,7 @@
               {
                 "type": "string",
                 "maxLength": 500,
-                "pattern": "^https?://"
+                "pattern": "^(https?://|/)\\S+$"
               },
               {
                 "type": "null"
@@ -3325,8 +3337,7 @@
         "required": [
           "title"
         ],
-        "title": "SeriesUpdate",
-        "description": "PUT - pilnas resurso pakeitimas, todel laukai tokie patys kaip kuriant."
+        "title": "SeriesUpdate"
       },
       "TokenResponse": {
         "properties": {
@@ -3357,8 +3368,7 @@
           "expires_in",
           "user"
         ],
-        "title": "TokenResponse",
-        "description": "Access zetonas grazinamas body (klientas ji deda i Authorization antraste).\nRefresh zetonas - TIK HttpOnly cookie (JavaScript jo nemato)."
+        "title": "TokenResponse"
       },
       "TopSeries": {
         "properties": {
@@ -3457,8 +3467,7 @@
           "created_at",
           "_links"
         ],
-        "title": "UserProfile",
-        "description": "Naudotojo profilis (/api/auth/me, /api/users). Sukonstruotas is 2 esybiu:\nUser + jo apzvalgu skaicius (Review). Rolė - is DB, ne is zetono."
+        "title": "UserProfile"
       },
       "UserPublic": {
         "properties": {
@@ -3476,8 +3485,7 @@
           "id",
           "username"
         ],
-        "title": "UserPublic",
-        "description": "Vieso naudotojo informacija (be el. pasto ir slaptazodzio)."
+        "title": "UserPublic"
       },
       "ValidationError": {
         "properties": {

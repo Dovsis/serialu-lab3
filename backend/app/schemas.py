@@ -1,12 +1,3 @@
-"""
-Pydantic schemos - API ivesties (request body) ir isvesties (response) formatai.
-
-  *Create  - ka klientas siuncia kurdamas resursa (POST)
-  *Update  - ka klientas siuncia atnaujindamas resursa (PUT)
-  *Read    - ka API grazina klientui (su hypermedia nuorodomis "_links")
-
-Jei ivestis neatitinka schemos, FastAPI automatiskai grazina 422.
-"""
 from datetime import date, datetime
 from typing import Generic, Literal, TypeVar
 
@@ -14,19 +5,11 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field, computed_field, fie
 
 API = "/api"
 
-# PostgreSQL INTEGER riba. Didesni ID negali egzistuoti DB -> 404 / 422, o ne 500.
+# PostgreSQL INTEGER max
 MAX_ID = 2_147_483_647
 
 
-# ---------------------------------------------------------------- Bendra
 class InputModel(BaseModel):
-    """
-    Bazine klase visoms ivesties schemoms:
-      extra="forbid"            - nezinomi laukai -> 422 (pvz. {"titel": "..."})
-      str_strip_whitespace=True - "  Dark  " -> "Dark"
-      NUL simbolis (\\u0000)     - PostgreSQL jo nepriima, todel atmetam is anksto -> 422
-    """
-
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
     @field_validator("*", mode="after")
@@ -37,7 +20,6 @@ class InputModel(BaseModel):
         return value
 
 
-# Isvesties schemos skaitomos tiesiai is SQLAlchemy objektu
 OUTPUT_CONFIG = ConfigDict(from_attributes=True)
 
 
@@ -49,10 +31,7 @@ def link(href: str) -> Link:
     return Link(href=href)
 
 
-# ---------------------------------------------------------------- Users
 class UserPublic(BaseModel):
-    """Vieso naudotojo informacija (be el. pasto ir slaptazodzio)."""
-
     model_config = OUTPUT_CONFIG
 
     id: int
@@ -60,11 +39,6 @@ class UserPublic(BaseModel):
 
 
 class UserProfile(BaseModel):
-    """
-    Naudotojo profilis (/api/auth/me, /api/users). Sukonstruotas is 2 esybiu:
-    User + jo apzvalgu skaicius (Review). Rolė - is DB, ne is zetono.
-    """
-
     model_config = OUTPUT_CONFIG
 
     id: int
@@ -81,18 +55,10 @@ class UserProfile(BaseModel):
 
 
 class RoleUpdate(InputModel):
-    """Administratorius keicia naudotojo rolę."""
-
     role: Literal["user", "moderator", "admin"] = Field(examples=["moderator"])
 
 
-# ---------------------------------------------------------------- Auth
 class RegisterRequest(InputModel):
-    """
-    Registracija. Lauko "role" NERA - del extra="forbid" bandymas ji nurodyti -> 422.
-    Taip neleidziama teisiu eskalacija (pvz. {"role": "admin"}).
-    """
-
     username: str = Field(
         min_length=3, max_length=50, pattern=r"^[A-Za-z0-9_.-]+$", examples=["naujas_vartotojas"]
     )
@@ -104,7 +70,7 @@ class RegisterRequest(InputModel):
     def password_strength(cls, value: str) -> str:
         if not any(c.isalpha() for c in value) or not any(c.isdigit() for c in value):
             raise ValueError("Password must contain at least one letter and one digit")
-        # bcrypt naudoja tik pirmus 72 BAITUS (lietuviska raide = 2 baitai)
+        # bcrypt max 72 baitai
         if len(value.encode("utf-8")) > 72:
             raise ValueError("Password is too long (max 72 bytes)")
         return value
@@ -116,18 +82,12 @@ class LoginRequest(InputModel):
 
 
 class TokenResponse(BaseModel):
-    """
-    Access zetonas grazinamas body (klientas ji deda i Authorization antraste).
-    Refresh zetonas - TIK HttpOnly cookie (JavaScript jo nemato).
-    """
-
     access_token: str
     token_type: str = "bearer"
     expires_in: int = Field(description="Access žetono galiojimas sekundėmis", examples=[900])
     user: UserProfile
 
 
-# ---------------------------------------------------------------- Series
 class SeriesBase(BaseModel):
     title: str = Field(min_length=1, max_length=200, examples=["Breaking Bad"])
     description: str | None = Field(
@@ -140,7 +100,7 @@ class SeriesBase(BaseModel):
     image_url: str | None = Field(
         default=None,
         max_length=500,
-        # pilnas URL arba kelias nuo svetaines saknies (pvz. /posters/dark.webp)
+        # URL arba kelias, pvz. /posters/dark.webp
         pattern=r"^(https?://|/)\S+$",
         examples=["https://example.com/breaking-bad.jpg"],
     )
@@ -151,7 +111,7 @@ class SeriesCreate(SeriesBase, InputModel):
 
 
 class SeriesUpdate(SeriesBase, InputModel):
-    """PUT - pilnas resurso pakeitimas, todel laukai tokie patys kaip kuriant."""
+    pass
 
 
 class SeriesRead(SeriesBase):
@@ -170,7 +130,6 @@ class SeriesRead(SeriesBase):
         }
 
 
-# ---------------------------------------------------------------- Episodes
 class EpisodeBase(BaseModel):
     season_number: int = Field(ge=1, le=100, examples=[1])
     episode_number: int = Field(ge=1, le=500, examples=[1])
@@ -206,7 +165,6 @@ class EpisodeRead(EpisodeBase):
         }
 
 
-# ---------------------------------------------------------------- Reviews
 class ReviewBase(BaseModel):
     rating: int = Field(ge=1, le=10, description="Įvertinimas nuo 1 iki 10", examples=[9])
     content: str = Field(
@@ -217,14 +175,11 @@ class ReviewBase(BaseModel):
 
 
 class ReviewCreate(ReviewBase, InputModel):
-    """
-    Autorius NENURODOMAS - jis imamas is JWT zetono (sub). Bandymas atsiusti
-    "user_id" -> 422 (extra="forbid"), todel parasyti kito vardu neimanoma.
-    """
+    pass
 
 
 class ReviewUpdate(ReviewBase, InputModel):
-    """Atnaujinti galima tik ivertinima ir teksta (ne autoriu ar epizoda)."""
+    pass
 
 
 class ReviewRead(ReviewBase):
@@ -252,13 +207,10 @@ class ReviewRead(ReviewBase):
         }
 
 
-# ---------------------------------------------------------------- Puslapiavimas
 T = TypeVar("T")
 
 
 class Page(BaseModel, Generic[T]):
-    """Puslapiuotas sarasas su navigacijos nuorodomis (first/prev/next/last)."""
-
     items: list[T]
     page: int = Field(examples=[1])
     page_size: int = Field(examples=[10])
@@ -267,7 +219,6 @@ class Page(BaseModel, Generic[T]):
     links: dict[str, Link] = Field(serialization_alias="_links")
 
 
-# ---------------------------------------------------------------- Dashboard
 class DashboardTotals(BaseModel):
     series: int
     episodes: int
@@ -297,16 +248,11 @@ class LatestReview(BaseModel):
 
 
 class Dashboard(BaseModel):
-    """Suvestine, sukonstruota is 4 esybiu: Series, Episode, Review, User."""
-
     totals: DashboardTotals
     top_rated_series: list[TopSeries]
     latest_reviews: list[LatestReview]
     links: dict[str, Link] = Field(serialization_alias="_links")
 
 
-# ---------------------------------------------------------------- Errors
 class ErrorMessage(BaseModel):
-    """Klaidos atsakymo formatas (404 ir pan.) - naudojamas OpenAPI dokumentacijoje."""
-
     detail: str = Field(examples=["Series not found"])

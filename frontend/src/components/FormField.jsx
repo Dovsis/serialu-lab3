@@ -1,14 +1,6 @@
 import { useId, useState } from "react";
 import { AlertCircle, Eye, EyeOff } from "lucide-react";
 
-/**
- * Vienodas formos lauko "rėmas": etiketė -> laukas -> pagalba arba klaida.
- * Visos formos naudoja ji, todel atrodo nuosekliai.
- *
- *   <FormField label="Pavadinimas" required error={errors.title}>
- *     {(id) => <input id={id} className="input" ... />}
- *   </FormField>
- */
 export default function FormField({ label, required, hint, error, children }) {
   const id = useId();
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
@@ -31,7 +23,6 @@ export default function FormField({ label, required, hint, error, children }) {
   );
 }
 
-/** Slaptažodžio laukas su mygtuku "rodyti / slėpti" */
 export function PasswordInput({ id, ...props }) {
   const [visible, setVisible] = useState(false);
   return (

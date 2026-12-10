@@ -2,7 +2,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App.jsx";
 
-// CSS tvarka svarbi: kintamieji -> bazė -> išdėstymas -> komponentai
+// CSS tvarka svarbi
 import "./styles/variables.css";
 import "./styles/base.css";
 import "./styles/layout.css";

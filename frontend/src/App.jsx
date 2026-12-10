@@ -13,8 +13,6 @@ import ProfilePage from "./pages/ProfilePage.jsx";
 import AdminUsersPage from "./pages/AdminUsersPage.jsx";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
 
-// Maršrutai (kliento pusės routing'as - puslapis neperkraunamas).
-// Providers: Toast -> Auth (Auth naudoja toast pranešimus).
 export default function App() {
   return (
     <BrowserRouter>

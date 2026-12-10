@@ -6,15 +6,8 @@ import { StarRatingInput } from "../Stars.jsx";
 import { api } from "../../api/client.js";
 import { useToast } from "../../context/ToastContext.jsx";
 
-/**
- * Apžvalgos rašymas / redagavimas. Autorius NEsiunčiamas - serveris jį ima iš žetono.
- * Įvesties tipai: radio (žvaigždutės), textarea.
- */
-/**
- * Forma sukuriama IŠ NAUJO kiekvieną kartą atidarius langą: pradinės reikšmės
- * nustatomos vieną kartą (useState), todėl fone atsinaujinę duomenys
- * nebeištrina to, ką naudotojas jau įvedė.
- */
+// autorius nesiunciamas - imamas is zetono
+// forma kuriama is naujo kiekviena karta atidarius
 export default function ReviewFormModal(props) {
   if (!props.open) return null;
   return <ReviewForm {...props} />;

@@ -1,7 +1,3 @@
-/* =====================================================================
-   MODALINIS LANGAS: tamsus fonas (overlay) + centruotas langas.
-   Atsiradimo animacija: fonas išryškėja, langas "išdygsta" (scale + opacity).
-   ===================================================================== */
 .modal-overlay {
   position: fixed;
   inset: 0;

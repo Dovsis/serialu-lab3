@@ -1,11 +1,4 @@
-"""
-DB uzpildymas pradiniais (demonstraciniais) duomenimis.
-
-    python seed.py          - uzpildo, jei DB tuscia (antra karta nieko nedaro)
-    python seed.py --reset  - istrina VISAS lenteles, sukuria is naujo ir uzpildo
-
-Visu naudotoju slaptazodis: Slaptazodis123!
-"""
+"""Pradiniai duomenys. python seed.py --reset - isvalo DB ir uzpildo is naujo."""
 import sys
 from datetime import date
 

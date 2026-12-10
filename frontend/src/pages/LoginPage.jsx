@@ -18,8 +18,6 @@ export default function LoginPage() {
   if (user) return <Navigate to="/" replace />;
 
   const update = (field) => (e) => {
-    // Funkcinis atnaujinimas (f => ...): visada remiasi NAUJAUSIA būsena, ne ta,
-    // kuri buvo paskutinio atvaizdavimo metu (kitaip greitai rašant galima prarasti reikšmes).
     const value = e.target.value;
     setForm((f) => ({ ...f, [field]: value }));
     setErrors((e) => ({ ...e, [field]: undefined }));

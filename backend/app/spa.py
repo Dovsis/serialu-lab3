@@ -1,17 +1,13 @@
-"""
-Sukompiliuoto React (frontend/dist) servavimas per FastAPI.
-
-Naudojama talpinant (Render): vienas serveris, vienas adresas ->
-  /api/..., /docs  -> FastAPI endpoint'ai (registruoti ANKSCIAU, todel turi pirmenybe)
-  /assets/...      -> JS/CSS failai (StaticFiles)
-  /posters/x.webp  -> kiti statiniai failai is dist
-  bet kas kita     -> index.html (React Router pats parodo reikiama puslapi)
-"""
+import mimetypes
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+
+# python:3.12-slim nezino .webp tipo
+mimetypes.add_type("image/webp", ".webp")
+mimetypes.add_type("image/svg+xml", ".svg")
 
 
 def mount_frontend(app: FastAPI, dist: str) -> None:
@@ -27,7 +23,7 @@ def mount_frontend(app: FastAPI, dist: str) -> None:
         if path.startswith("api/"):
             raise HTTPException(status_code=404, detail="Not Found")  # nezinomas API kelias - JSON 404
         file = (root / path).resolve()
-        # root in file.parents - apsauga nuo "../" (path traversal)
+        # apsauga nuo ../
         if path and file.is_file() and root in file.parents:
             return FileResponse(file)
         return FileResponse(index)

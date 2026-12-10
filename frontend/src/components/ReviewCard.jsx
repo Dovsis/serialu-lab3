@@ -4,11 +4,7 @@ import Stars from "./Stars.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { formatDate } from "../constants.js";
 
-/**
- * Apžvalgos kortelė. Mygtukai rodomi pagal teises (tas pačias, kurias tikrina serveris):
- *  - Redaguoti: tik autorius
- *  - Ištrinti:  autorius, moderatorius, admin
- */
+// mygtukai pagal tas pacias teises kaip backend'e
 export default function ReviewCard({ review, showContext = false, onEdit, onDelete, style }) {
   const { user, canModerate } = useAuth();
   const own = user?.id === review.user.id;

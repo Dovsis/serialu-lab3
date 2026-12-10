@@ -1,9 +1,3 @@
-"""
-Puslapiavimas: ?page=2&page_size=10
-
-Atsakyme grazinami elementai, bendras kiekis ir hypermedia nuorodos
-first / prev / next / last. Nuorodos islaiko filtrus (pvz. ?genre=Drama).
-"""
 import math
 from typing import Annotated
 

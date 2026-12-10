@@ -1,15 +1,3 @@
-"""
-Autentifikacija: register, login, refresh, logout, me.
-
-Zetonu strategija:
-  access  - 15 min, body -> klientas siuncia "Authorization: Bearer ..."
-  refresh - 7 d., TIK HttpOnly + Secure + SameSite=Strict cookie, path=/api/auth
-            (JavaScript jo nemato -> XSS negali pavogti; siunciamas tik i /api/auth/*)
-
-Refresh rotacija: kiekvienas /refresh seną zetoną pazymi panaudotu ir isduoda nauja.
-Panaudoto zetono pakartotinis naudojimas = vagystes pozymis -> atsaukiami VISI
-naudotojo refresh zetonai (prisijungti teks is naujo).
-"""
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response, status
@@ -55,8 +43,7 @@ def _now() -> datetime:
 
 
 def _profile(db: Session, user: User) -> UserProfile:
-    """Profilis is 2 esybiu: User + jo apzvalgu skaicius (User.review_count, zr. models.py)."""
-    db.refresh(user)  # perskaitom review_count is DB
+    db.refresh(user)
     return UserProfile.model_validate(user)
 
 
@@ -65,10 +52,10 @@ def _set_refresh_cookie(response: Response, token: str) -> None:
         key=COOKIE_NAME,
         value=token,
         max_age=settings.refresh_token_expire_days * 24 * 3600,
-        path=COOKIE_PATH,       # narsykle siuncia cookie TIK i /api/auth/*
-        httponly=True,          # JavaScript (document.cookie) jo nemato -> apsauga nuo XSS
-        secure=settings.cookie_secure,  # tik per HTTPS (localhost - isimtis)
-        samesite="strict",      # nesiunciamas is svetimu svetainiu -> apsauga nuo CSRF
+        path=COOKIE_PATH,  # tik /api/auth/*
+        httponly=True,  # JS nemato (XSS)
+        secure=settings.cookie_secure,  # tik HTTPS
+        samesite="strict",  # CSRF
     )
 
 
@@ -80,10 +67,6 @@ def _clear_refresh_cookie(response: Response) -> None:
 
 
 def _issue_tokens(db: Session, user: User, response: Response) -> tuple[TokenResponse, str]:
-    """
-    Sukuria access + refresh pora, refresh irasa prideda i DB sesija (commit - kvieciancioji
-    funkcija) ir nustato cookie. Grazina atsakyma ir naujo refresh zetono jti.
-    """
     role = user.role.value
     access, _, _ = create_access_token(user.id, role)
     refresh, refresh_jti, refresh_exp = create_refresh_token(user.id, role)
@@ -105,7 +88,6 @@ def _revoke_all_refresh_tokens(db: Session, user_id: int) -> None:
     )
 
 
-# ------------------------------------------------------------------ register
 @router.post(
     "/register",
     response_model=UserProfile,
@@ -130,7 +112,7 @@ def register(data: RegisterRequest, response: Response, db: Session = Depends(ge
         username=data.username,
         email=email,
         password_hash=hash_password(data.password),
-        role=UserRole.user,  # rolė NIEKADA neimama is uzklausos
+        role=UserRole.user,  # role visada user
     )
     db.add(user)
     db.commit()
@@ -139,7 +121,6 @@ def register(data: RegisterRequest, response: Response, db: Session = Depends(ge
     return _profile(db, user)
 
 
-# ------------------------------------------------------------------ login
 @router.post(
     "/login",
     response_model=TokenResponse,
@@ -148,8 +129,7 @@ def register(data: RegisterRequest, response: Response, db: Session = Depends(ge
 )
 def login(data: LoginRequest, response: Response, db: Session = Depends(get_db)):
     user = db.scalar(select(User).where(func.lower(User.username) == data.username.lower()))
-    # Visada tikrinam slaptazodi (net jei naudotojo nera), kad pagal atsakymo laika
-    # nebutu galima nustatyti, kurie vardai egzistuoja. Klaidos tekstas - vienodas.
+    # tikrinam ir kai naudotojo nera, kad atsakymo laikas nesiskirtu
     password_ok = verify_password(data.password, user.password_hash if user else DUMMY_HASH)
     if user is None or not password_ok:
         raise unauthorized("Invalid username or password")
@@ -158,7 +138,6 @@ def login(data: LoginRequest, response: Response, db: Session = Depends(get_db))
     return body
 
 
-# ------------------------------------------------------------------ refresh
 @router.post(
     "/refresh",
     response_model=TokenResponse,
@@ -183,7 +162,7 @@ def refresh(
         raise unauthorized("Refresh token not recognized")
 
     if record.revoked_at is not None:
-        # Jau panaudotas arba atsauktas zetonas naudojamas dar karta -> greiciausiai pavogtas.
+        # pakartotinai panaudotas - atsaukiam visas sesijas
         _revoke_all_refresh_tokens(db, record.user_id)
         db.commit()
         raise unauthorized("Refresh token reuse detected - all sessions revoked")
@@ -192,8 +171,8 @@ def refresh(
     if user is None:
         raise unauthorized("User no longer exists")
 
-    # Rotacija (viena transakcija): senas -> panaudotas, isduodama nauja pora.
-    # Rolė imama is DB, todel pasikeitusi rolė isigalioja po refresh.
+    # rotacija
+    # role imam is DB
     body, new_jti = _issue_tokens(db, user, response)
     record.revoked_at = _now()
     record.replaced_by = new_jti
@@ -201,7 +180,6 @@ def refresh(
     return body
 
 
-# ------------------------------------------------------------------ logout
 @router.post(
     "/logout",
     status_code=status.HTTP_204_NO_CONTENT,
@@ -213,10 +191,10 @@ def logout(
     refresh_token: str | None = Cookie(default=None, include_in_schema=False),
     db: Session = Depends(get_db),
 ):
-    # 1. Access zetonas -> juodasis sarasas (nebegalioja iskart, o ne po 15 min)
+    # access zetonas i juodaji sarasa
     db.add(RevokedAccessToken(jti=current.jti, expires_at=current.expires_at))
 
-    # 2. Refresh zetonas (jei atsiustas ir priklauso tam paciam naudotojui) -> atsauktas
+    # atsaukiam refresh
     if refresh_token:
         try:
             payload = decode_token(refresh_token, REFRESH)
@@ -227,9 +205,9 @@ def logout(
                     .values(revoked_at=_now())
                 )
         except TokenError:
-            pass  # blogas refresh zetonas - vis tiek atjungiam
+            pass
 
-    # 3. Isvalom pasibaigusius juodojo saraso irasus (ju tikrinti nebereikia)
+    # isvalom pasibaigusius
     db.execute(delete(RevokedAccessToken).where(RevokedAccessToken.expires_at < _now()))
     db.commit()
 
@@ -238,7 +216,6 @@ def logout(
     return response
 
 
-# ------------------------------------------------------------------ me
 @router.get(
     "/me",
     response_model=UserProfile,

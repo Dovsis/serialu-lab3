@@ -1,6 +1,3 @@
-/* =====================================================================
-   BAZINIAI STILIAI: reset, tipografija, paveikslėliai, prieinamumas
-   ===================================================================== */
 *,
 *::before,
 *::after {
@@ -35,22 +32,21 @@ a {
 }
 a:hover { color: var(--color-primary-hover); }
 
-/* Paveikslėliai prisitaiko prie konteinerio: niekada neišlips už jo ribų,
-   o sumažėjus langui - proporcingai mažėja. */
+/* paveikslėliai mažėja kartu su konteineriu */
 img {
   max-width: 100%;
   height: auto;
   display: block;
 }
 
-/* Prieinamumas: aiškus fokuso žymeklis naršant klaviatūra (Tab) */
+/* fokusas naršant klaviatūra */
 :focus-visible {
   outline: 3px solid var(--color-primary);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
 
-/* Tekstas tik ekrano skaitytuvams (nematomas, bet perskaitomas) */
+/* tik ekrano skaitytuvams */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -62,7 +58,7 @@ img {
   border: 0;
 }
 
-/* Naudotojams, kurie OS nustatymuose išjungė animacijas */
+/* išjungtos animacijos OS nustatymuose */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

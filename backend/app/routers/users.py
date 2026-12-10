@@ -1,9 +1,3 @@
-"""
-Naudotoju valdymas - TIK administratoriui (router lygio priklausomybe).
-
-Apsauga nuo "issikasimo i kampa": administratorius negali istrinti savo
-paskyros ar pakeisti savo rolės (kitaip sistema galetu likti be admin).
-"""
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
@@ -20,7 +14,7 @@ from app.schemas import MAX_ID, ErrorMessage, Page, RoleUpdate, UserProfile
 router = APIRouter(
     prefix="/users",
     tags=["Users (admin)"],
-    dependencies=[Depends(admin_only)],  # VISI sio routerio endpoint'ai - tik admin
+    dependencies=[Depends(admin_only)],  # visi endpoint'ai tik adminui
     responses=AUTH_RESPONSES,
 )
 

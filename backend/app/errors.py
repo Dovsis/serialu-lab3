@@ -1,15 +1,3 @@
-"""
-Globalus klaidu apdorojimas.
-
-  400 Bad Request           - body nera validus JSON (sintakses klaida), pvz. {"title":
-  422 Unprocessable Entity  - JSON validus, bet neatitinka schemos, pvz. {"rating": 11}
-
-Saugos tinklas (jei kas nors praslystu pro validacija) - niekada negrazinam 500:
-  DataError        -> 422  (pvz. reiksme netelpa i DB stulpeli)
-  IntegrityError   -> 409  (pvz. unikalumo pazeidimas)
-  OperationalError -> 503  (DB nepasiekiama)
-  kita             -> 500 JSON formatu (paskutine gynybos linija)
-"""
 import logging
 
 from fastapi import FastAPI, Request, status

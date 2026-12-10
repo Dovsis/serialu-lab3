@@ -1,7 +1,3 @@
-/**
- * Serverio klaidu vertimas i lietuviu kalba.
- * API grazina anglisku pranesimu (standartas), o UI rodo naudotojui suprantama teksta.
- */
 const MESSAGES = {
   "Invalid username or password": "Neteisingas vartotojo vardas arba slaptažodis.",
   "Username or email already taken": "Toks vartotojo vardas arba el. paštas jau užimtas.",
@@ -35,7 +31,6 @@ export function translateError(status, detail) {
   return BY_STATUS[status] || "Įvyko netikėta klaida. Bandykite dar kartą.";
 }
 
-/** 422 lauko klaida (Pydantic) -> lietuviskas tekstas */
 export function translateFieldError({ type, msg = "", ctx = {} }) {
   switch (type) {
     case "missing":

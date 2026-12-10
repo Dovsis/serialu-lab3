@@ -13,10 +13,7 @@ import { GENRE_FILTERS, plural } from "../constants.js";
 
 const PAGE_SIZE = 8;
 
-/**
- * Serialų sąrašas: GET /api/series?page=&page_size=&title=&genre=&year_from=&year_to=
- * Filtrai laikomi URL'e (?genre=drama&page=2) - veikia "Atgal" mygtukas ir nuorodos.
- */
+// filtrai laikomi URL'e
 export default function SeriesListPage() {
   const [params, setParams] = useSearchParams();
   const { isAdmin } = useAuth();
@@ -37,7 +34,7 @@ export default function SeriesListPage() {
     setParams(Object.fromEntries(Object.entries(next).filter(([, v]) => v !== "")));
   }
 
-  // Paieška: užklausa siunčiama tik nustojus rašyti 350 ms (debounce)
+  // debounce 350 ms
   useEffect(() => {
     if (title === filters.title) return;
     const t = setTimeout(() => setFilter("title", title.trim()), 350);

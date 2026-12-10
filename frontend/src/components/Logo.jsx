@@ -1,5 +1,4 @@
-// Projekto logotipas - savas SVG (vektorinė grafika): televizorius su žvaigždute.
-// Vektorinis vaizdas lieka ryškus bet kokiu dydžiu ir ekrano raiška.
+// savas SVG logotipas
 export default function Logo({ size = 30 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">

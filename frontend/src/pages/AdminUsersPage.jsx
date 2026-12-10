@@ -11,7 +11,6 @@ import { ROLE_LABELS, formatDate, plural } from "../constants.js";
 
 const ROLE_FILTERS = [["", "Visi"], ["user", "Naudotojai"], ["moderator", "Moderatoriai"], ["admin", "Administratoriai"]];
 
-/** Naudotojų valdymas (tik admin): GET /api/users, PUT /api/users/:id/role, DELETE /api/users/:id */
 export default function AdminUsersPage() {
   const { user: me } = useAuth();
   const toast = useToast();

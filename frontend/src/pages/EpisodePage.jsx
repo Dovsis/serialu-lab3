@@ -20,7 +20,6 @@ const RATING_FILTERS = [
   { label: "Neigiami (1–4)", value: "1-4" },
 ];
 
-/** Epizodo puslapis: epizodas + jo apžvalgos (CRUD su modaliniais langais) */
 export default function EpisodePage() {
   const { seriesId, episodeId } = useParams();
   const { user, reloadUser } = useAuth();
@@ -35,7 +34,7 @@ export default function EpisodePage() {
   const episode = useApi(base);
   const [min_rating, max_rating] = ratingFilter ? ratingFilter.split("-") : [];
   const reviews = useApi(`${base}/reviews${qs({ page, page_size: 5, min_rating, max_rating })}`);
-  const stats = useApi(`${base}/reviews?page_size=100`); // vidurkiui skaičiuoti
+  const stats = useApi(`${base}/reviews?page_size=100`); // vidurkiui skaiciuoti
 
   if (episode.error) return <ErrorState error={episode.error} onRetry={episode.reload} />;
   if (!episode.data) return <SkeletonList rows={3} />;
@@ -47,7 +46,7 @@ export default function EpisodePage() {
   function refresh() {
     reviews.reload();
     stats.reload();
-    if (user) reloadUser(); // atnaujinam apžvalgų skaičių profilyje
+    if (user) reloadUser();
   }
 
   async function deleteReview() {

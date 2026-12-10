@@ -1,8 +1,4 @@
-/* =====================================================================
-   KOMPONENTAI: mygtukai, kortelės, ženkliukai, tušti būsenos blokai
-   ===================================================================== */
-
-/* ------------------------------------------------------------ MYGTUKAI */
+/* Mygtukai */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -37,10 +33,9 @@
 .btn--sm { padding: 0.4rem 0.75rem; font-size: 0.8125rem; border-radius: var(--radius-sm); }
 .btn--lg { padding: 0.875rem 1.5rem; font-size: var(--font-size-base); }
 
-/* Mygtukas tik su ikona (pvz. redaguoti/trinti mobiliame) */
 .btn--icon { padding: 0.5rem; }
 
-/* ------------------------------------------------------------ KORTELĖS */
+/* Kortelės */
 .card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -49,7 +44,7 @@
   box-shadow: var(--shadow-sm);
 }
 
-/* Interaktyvi kortelė: užvedus pelę pakyla ir atsiranda didesnis šešėlis */
+/* hover: kortelė pakyla */
 .card--hover {
   transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
 }
@@ -59,7 +54,7 @@
   border-color: transparent;
 }
 
-/* ------------------------------------------------------------ ŽENKLIUKAI */
+/* Ženkliukai */
 .badge {
   display: inline-flex;
   align-items: center;
@@ -74,7 +69,7 @@
 .badge--primary { background: var(--color-primary-soft); color: var(--color-primary); }
 .badge--accent { background: var(--color-accent-soft); color: #a86200; }
 
-/* ------------------------------------------------------------ TUŠČIA BŪSENA */
+/* Tuščia būsena */
 .empty-state {
   text-align: center;
   padding: var(--space-8) var(--space-5);

@@ -20,12 +20,6 @@ from app.database import Base
 
 
 class UserRole(str, enum.Enum):
-    """
-    user      - raso, redaguoja ir trina SAVO apzvalgas
-    moderator - kaip user + gali trinti BET KURIA apzvalga (turinio prieziura)
-    admin     - viskas: serialai, epizodai, naudotojai, apzvalgos
-    """
-
     user = "user"
     moderator = "moderator"
     admin = "admin"
@@ -45,7 +39,6 @@ class User(Base):
         DateTime(timezone=True), server_default=func.now()
     )
 
-    # Istrynus naudotoja, istrinamos ir jo apzvalgos bei zetonai
     reviews: Mapped[list["Review"]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
     )
@@ -67,7 +60,7 @@ class Series(Base):
         DateTime(timezone=True), server_default=func.now()
     )
 
-    # Istrynus seriala, istrinami jo epizodai (o per juos - ir apzvalgos)
+    # kaskadinis trynimas
     episodes: Mapped[list["Episode"]] = relationship(
         back_populates="series",
         cascade="all, delete-orphan",
@@ -78,7 +71,7 @@ class Series(Base):
 class Episode(Base):
     __tablename__ = "episodes"
     __table_args__ = (
-        # Tame paciame seriale negali buti dvieju S01E01
+        # S01E01 seriale negali kartotis
         UniqueConstraint(
             "series_id", "season_number", "episode_number", name="uq_episode_number"
         ),
@@ -130,10 +123,8 @@ class Review(Base):
 
     @property
     def series_id(self) -> int:
-        """Serialo ID per epizoda - reikalingas hypermedia nuorodoms."""
         return self.episode.series_id
 
-    # Lab3: UI rodo apzvalgas be papildomu uzklausu (pvz. "Mano apzvalgos" puslapyje)
     @property
     def series_title(self) -> str:
         return self.episode.series.title
@@ -147,8 +138,7 @@ class Review(Base):
         return f"S{self.episode.season_number:02d}E{self.episode.episode_number:02d}"
 
 
-# Naudotojo apzvalgu skaicius - skaiciuojamas DB uzklausoje (koreliuota subuzklausa),
-# todel profilyje ir naudotoju sarase nereikia atskiru uzklausu kiekvienam naudotojui.
+# apzvalgu skaicius skaiciuojamas SQL subuzklausa
 User.review_count = column_property(
     select(func.count(Review.id)).where(Review.user_id == User.id).correlate_except(Review).scalar_subquery(),
     deferred=False,
@@ -156,14 +146,6 @@ User.review_count = column_property(
 
 
 class RefreshToken(Base):
-    """
-    Isduoti refresh zetonai. Saugomas tik zetono ID (jti), ne pats zetonas.
-
-    Rotacija: kiekvienas /refresh pazymi sena zetona panaudotu (revoked_at)
-    ir isduoda nauja (replaced_by). Jei kas nors bando panaudoti jau atsaukta
-    zetona - tai vagystes pozymis, atsaukiami VISI naudotojo zetonai.
-    """
-
     __tablename__ = "refresh_tokens"
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -182,12 +164,6 @@ class RefreshToken(Base):
 
 
 class RevokedAccessToken(Base):
-    """
-    Access zetonu "juodasis sarasas". Po logout access zetonas butu galiojes
-    dar iki 15 min - todel jo jti irasomas cia ir tikrinamas kiekvienoje uzklausoje.
-    expires_at leidzia isvalyti senus irasus (pasibaigusiu zetonu tikrinti nebereikia).
-    """
-
     __tablename__ = "revoked_access_tokens"
 
     jti: Mapped[str] = mapped_column(String(64), primary_key=True)

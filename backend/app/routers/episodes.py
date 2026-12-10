@@ -19,7 +19,6 @@ CONFLICT = {409: {"model": ErrorMessage, "description": "Toks sezono ir epizodo 
 
 
 def _commit_or_409(db: Session, data: EpisodeCreate | EpisodeUpdate) -> None:
-    """Jei pazeidziamas UNIQUE(series_id, season, episode) - grazinam 409 Conflict."""
     try:
         db.commit()
     except IntegrityError:

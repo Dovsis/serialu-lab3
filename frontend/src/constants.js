@@ -1,4 +1,3 @@
-// Žanrai formos sąraše (select)
 export const GENRES = [
   "Drama",
   "Komedija",
@@ -16,7 +15,7 @@ export const GENRES = [
   "Dokumentinis",
 ];
 
-// Žanro filtras: API ieško žodžio dalies (ILIKE), todėl "drama" randa ir "Kriminalinė drama"
+// API iesko dalies (ILIKE)
 export const GENRE_FILTERS = [
   { label: "Visi žanrai", value: "" },
   { label: "Drama", value: "drama" },
@@ -37,7 +36,7 @@ export function formatDate(value) {
 }
 
 export function plural(n, one, few, many) {
-  // lietuviškos daugiskaitos formos: 1 serialas, 2 serialai, 10 serialų
+  // 1 serialas, 2 serialai, 10 serialų
   const n10 = n % 10, n100 = n % 100;
   if (n10 === 1 && n100 !== 11) return `${n} ${one}`;
   if (n10 >= 2 && n10 <= 9 && (n100 < 11 || n100 > 19)) return `${n} ${few}`;

@@ -1,10 +1,3 @@
-"""
-Panele (dashboard) - resursas, sukonstruotas is keliu esybiu:
-  Series + Episode + Review (+ User).
-
-Naudojama pagrindiniame UI puslapyje (lab3): bendra statistika,
-geriausiai ivertinti serialai ir naujausios apzvalgos.
-"""
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
@@ -36,7 +29,7 @@ def get_dashboard(
         "users": db.scalar(select(func.count(User.id))),
     }
 
-    # Serialo vidurkis skaiciuojamas is visu jo epizodu apzvalgu (Series -> Episode -> Review)
+    # vidurkis per visus serialo epizodus
     avg_rating = func.round(func.avg(Review.rating), 1)
     top_rows = db.execute(
         select(

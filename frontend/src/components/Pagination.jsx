@@ -1,10 +1,9 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-/** Puslapiavimas pagal API atsakymą (page, total_pages) */
 export default function Pagination({ page, totalPages, onChange }) {
   if (!totalPages || totalPages <= 1) return null;
 
-  // rodom: 1 … (page-1) page (page+1) … last
+  // 1 … p-1 p p+1 … last
   const pages = [...new Set([1, page - 1, page, page + 1, totalPages])].filter((p) => p >= 1 && p <= totalPages).sort((a, b) => a - b);
   const items = [];
   pages.forEach((p, i) => {

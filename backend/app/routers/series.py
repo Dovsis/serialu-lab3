@@ -66,7 +66,7 @@ def create_series(data: SeriesCreate, response: Response, db: Session = Depends(
     series = Series(**data.model_dump())
     db.add(series)
     db.commit()
-    db.refresh(series)  # paimam DB sugeneruotus laukus (id, created_at)
+    db.refresh(series)
     response.headers["Location"] = f"/api/series/{series.id}"
     return series
 

@@ -12,7 +12,6 @@ import EpisodeFormModal from "../components/forms/EpisodeFormModal.jsx";
 import { EmptyState, ErrorState, SkeletonList } from "../components/States.jsx";
 import { formatDate, plural } from "../constants.js";
 
-/** Serialo puslapis: GET /api/series/:id + GET /api/series/:id/episodes */
 export default function SeriesDetailPage() {
   const { seriesId } = useParams();
   const navigate = useNavigate();
@@ -22,7 +21,7 @@ export default function SeriesDetailPage() {
   const series = useApi(`/api/series/${seriesId}`);
   const episodes = useApi(`/api/series/${seriesId}/episodes?page_size=100`);
   const [season, setSeason] = useState(null);
-  // modaliniai langai: { type: "editSeries" | "deleteSeries" | "episode" | "deleteEpisode", item }
+  // { type, item }
   const [modal, setModal] = useState(null);
   const close = () => setModal(null);
 
@@ -30,7 +29,7 @@ export default function SeriesDetailPage() {
   const seasons = useMemo(() => [...new Set(allEpisodes.map((e) => e.season_number))], [allEpisodes]);
   const shown = season ? allEpisodes.filter((e) => e.season_number === season) : allEpisodes;
   const last = allEpisodes[allEpisodes.length - 1];
-  // useMemo: tas pats objektas tarp atvaizdavimų, kitaip atidaryta epizodo forma persikrautų
+  // useMemo, kad atidaryta forma nepersikrautu
   const nextSeason = last ? last.season_number : 1;
   const nextEpisode = last ? last.episode_number + 1 : 1;
   const nextNumbers = useMemo(() => ({ season: nextSeason, episode: nextEpisode }), [nextSeason, nextEpisode]);

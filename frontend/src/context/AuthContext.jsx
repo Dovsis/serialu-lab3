@@ -1,11 +1,3 @@
-/**
- * Autentifikacijos busena (React Context) - pasiekiama bet kuriame komponente per useAuth().
- *
- * Kur saugoma busena:
- *  - user (profilis) - React state (useState) siame komponente
- *  - access zetonas  - api/client.js modulio kintamasis (atmintyje)
- *  - refresh zetonas - HttpOnly cookie (narsykle, JS nepasiekiamas)
- */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { api, refreshSession, setAccessToken, setSessionExpiredHandler } from "../api/client.js";
 import { useToast } from "./ToastContext.jsx";
@@ -17,15 +9,14 @@ export function AuthProvider({ children }) {
   const [initializing, setInitializing] = useState(true);
   const toast = useToast();
 
-  // Paleidus aplikacija (ir perkrovus puslapi) - bandom atkurti sesija pagal refresh cookie
+  // perkrovus puslapi atkuriam sesija per refresh cookie
   useEffect(() => {
     refreshSession()
       .then((data) => setUser(data.user))
-      .catch(() => setUser(null)) // nera cookie ar jis nebegalioja - tiesiog neprisijunges
+      .catch(() => setUser(null))
       .finally(() => setInitializing(false));
   }, []);
 
-  // Jei viduryje darbo sesijos atnaujinti nepavyksta - atjungiam ir pranesam
   useEffect(() => {
     setSessionExpiredHandler(() => {
       setUser(null);
@@ -57,7 +48,6 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
-  /** Atnaujina profili (pvz. pasikeitus apzvalgu skaiciui) */
   const reloadUser = useCallback(async () => {
     const me = await api.get("/api/auth/me");
     setUser(me);
@@ -70,7 +60,6 @@ export function AuthProvider({ children }) {
       initializing,
       isAuthenticated: !!user,
       isAdmin: user?.role === "admin",
-      // moderatorius ir admin gali trinti svetimas apzvalgas
       canModerate: user?.role === "admin" || user?.role === "moderator",
       login,
       register,

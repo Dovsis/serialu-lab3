@@ -14,7 +14,7 @@ export default function Header() {
   const { user, initializing, isAdmin, logout } = useAuth();
   const toast = useToast();
 
-  // Meniu punktai su SVG ikonomis (lucide-react) - priklauso nuo rolės
+  // meniu punktai pagal role
   const links = [
     { to: "/", label: "Pagrindinis", icon: Home, end: true },
     { to: "/serialai", label: "Serialai", icon: Tv },
@@ -67,7 +67,7 @@ export default function Header() {
             ))}
           </ul>
 
-          {/* Kol tikrinama sesija - nieko nerodom (kad nemirgėtų "Prisijungti") */}
+          {/* kol tikrinama sesija */}
           {!initializing && (
             <div className="nav__actions">
               {user ? (

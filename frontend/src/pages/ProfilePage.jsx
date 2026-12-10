@@ -12,7 +12,6 @@ import ReviewFormModal from "../components/forms/ReviewFormModal.jsx";
 import { EmptyState, ErrorState, SkeletonList } from "../components/States.jsx";
 import { ROLE_LABELS, formatDate, plural } from "../constants.js";
 
-/** Mano apžvalgos: GET /api/auth/me + GET /api/auth/me/reviews */
 export default function ProfilePage() {
   const { user, reloadUser } = useAuth();
   const toast = useToast();

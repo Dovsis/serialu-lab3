@@ -1,7 +1,3 @@
-/* =====================================================================
-   FORMOS: laukai, etiketės, klaidos, slaptažodžio rodymas, checkbox
-   Visos formos atrodo vienodai: etiketė virš lauko, pagalba / klaida po juo.
-   ===================================================================== */
 .form {
   display: flex;
   flex-direction: column;
@@ -45,7 +41,6 @@
   animation: shake 300ms ease;
 }
 
-/* Visi tekstiniai laukai, select ir textarea - vienodo stiliaus */
 .input,
 .select,
 .textarea {
@@ -93,7 +88,6 @@
   cursor: pointer;
 }
 
-/* Laukas su ikona viduje (pvz. slaptažodžio rodymo mygtukas) */
 .input-group { position: relative; }
 .input-group .input { padding-right: 3rem; }
 .input-group__button {
@@ -111,7 +105,6 @@
 }
 .input-group__button:hover { color: var(--color-text); background: var(--color-surface-alt); }
 
-/* Checkbox su tekstu */
 .checkbox {
   display: flex;
   align-items: flex-start;
@@ -128,7 +121,6 @@
   cursor: pointer;
 }
 
-/* Bendra formos klaida (pvz. "neteisingas slaptažodis") */
 .form-alert {
   display: flex;
   align-items: center;
@@ -141,7 +133,7 @@
   font-weight: 500;
 }
 
-/* ------------------------------------------------------------ AUTH PUSLAPIAI */
+/* Auth puslapiai */
 .auth-page {
   display: flex;
   justify-content: center;
@@ -170,7 +162,6 @@
   color: var(--color-text-muted);
 }
 
-/* Krovimo indikatorius mygtuke */
 .spinner {
   width: 16px;
   height: 16px;
@@ -180,7 +171,7 @@
   animation: spin 700ms linear infinite;
 }
 
-/* ------------------------------------------------------------ ANIMACIJOS (@keyframes) */
+/* Animacijos */
 @keyframes spin {
   to { transform: rotate(360deg); }
 }

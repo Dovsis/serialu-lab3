@@ -2,12 +2,7 @@ import { Link, Navigate, Outlet, useLocation } from "react-router-dom";
 import { ShieldAlert } from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
 
-/**
- * Maršrutų apsauga UI pusėje:
- *  - neprisijungęs -> nukreipiam į prisijungimą (po jo grįš atgal)
- *  - neturi rolės  -> rodom "Neturite teisių"
- * Tai tik patogumas: TIKRA apsauga yra backend'e (401/403), UI ją tik atspindi.
- */
+// tik UI patogumas - tikra apsauga backend'e
 export default function RequireAuth({ role }) {
   const { user, initializing } = useAuth();
   const location = useLocation();

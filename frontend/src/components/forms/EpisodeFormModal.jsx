@@ -5,15 +5,7 @@ import FormField from "../FormField.jsx";
 import { api } from "../../api/client.js";
 import { useToast } from "../../context/ToastContext.jsx";
 
-/**
- * Epizodo kūrimo / redagavimo forma (tik admin).
- * Įvesties tipai: number, text, textarea, date, range (slankiklis).
- */
-/**
- * Forma sukuriama IŠ NAUJO kiekvieną kartą atidarius langą: pradinės reikšmės
- * nustatomos vieną kartą (useState), todėl fone atsinaujinę duomenys
- * nebeištrina to, ką naudotojas jau įvedė.
- */
+// forma kuriama is naujo kiekviena karta atidarius
 export default function EpisodeFormModal(props) {
   if (!props.open) return null;
   return <EpisodeForm {...props} />;
@@ -37,8 +29,6 @@ function EpisodeForm({ open, seriesId, episode, nextNumbers, onClose, onSaved })
   const [saving, setSaving] = useState(false);
 
   const update = (field) => (e) => {
-    // Funkcinis atnaujinimas (f => ...): visada remiasi NAUJAUSIA būsena, ne ta,
-    // kuri buvo paskutinio atvaizdavimo metu (kitaip greitai rašant galima prarasti reikšmes).
     const value = e.target.value;
     setForm((f) => ({ ...f, [field]: value }));
     setErrors((e) => ({ ...e, [field]: undefined }));
@@ -72,7 +62,7 @@ function EpisodeForm({ open, seriesId, episode, nextNumbers, onClose, onSaved })
       toast.success(editing ? "Epizodas atnaujintas" : "Epizodas pridėtas", saved.title);
       onSaved(saved);
     } catch (err) {
-      // 409 - toks sezono/epizodo numeris jau yra: rodom prie numerio lauko
+      // 409 - rodom prie numerio
       if (err.status === 409) setErrors({ episode_number: err.message });
       else setErrors(err.fieldErrors || {});
       toast.error("Nepavyko išsaugoti", err.message);

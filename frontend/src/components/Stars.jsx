@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Star } from "lucide-react";
 
-/** Įvertinimo rodymas: 1–10 balų -> 5 žvaigždutės (užpildytos proporcingai) + skaičius */
 export default function Stars({ value, size = 16, showValue = true }) {
   if (value == null) return <span className="muted">Dar neįvertinta</span>;
   const percent = Math.max(0, Math.min(100, (value / 10) * 100));
@@ -17,7 +16,6 @@ export default function Stars({ value, size = 16, showValue = true }) {
   );
 }
 
-/** Įvertinimo įvedimas: 10 radio mygtukų (veikia ir klaviatūra - rodyklėmis) */
 export function StarRatingInput({ value, onChange, error }) {
   const [hover, setHover] = useState(0);
   const shown = hover || value || 0;

@@ -1,9 +1,5 @@
 import { useState } from "react";
 
-/**
- * Serialo plakatas. Paveikslėlis užpildo konteinerį (object-fit: cover) ir mažėja kartu su juo.
- * Jei paveikslėlio nėra arba jo nepavyko užkrauti - spalvotas fonas su pirma raide.
- */
 export default function Poster({ series, className = "", eager = false }) {
   const [failed, setFailed] = useState(false);
   if (!series.image_url || failed) {

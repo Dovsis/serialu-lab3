@@ -9,15 +9,7 @@ import { GENRES } from "../../constants.js";
 const EMPTY = { title: "", description: "", genre: "", release_year: "", image_url: "" };
 const CURRENT_YEAR = new Date().getFullYear();
 
-/**
- * Serialo kūrimo / redagavimo forma (tik admin).
- * Įvesties tipai: text, textarea, select, number, url.
- */
-/**
- * Forma sukuriama IŠ NAUJO kiekvieną kartą atidarius langą: pradinės reikšmės
- * nustatomos vieną kartą (useState), todėl fone atsinaujinę duomenys
- * nebeištrina to, ką naudotojas jau įvedė.
- */
+// forma kuriama is naujo kiekviena karta atidarius
 export default function SeriesFormModal(props) {
   if (!props.open) return null;
   return <SeriesForm {...props} />;
@@ -38,11 +30,9 @@ function SeriesForm({ open, series, onClose, onSaved }) {
   const [saving, setSaving] = useState(false);
 
   const update = (field) => (e) => {
-    // Funkcinis atnaujinimas (f => ...): visada remiasi NAUJAUSIA būsena, ne ta,
-    // kuri buvo paskutinio atvaizdavimo metu (kitaip greitai rašant galima prarasti reikšmes).
     const value = e.target.value;
     setForm((f) => ({ ...f, [field]: value }));
-    setErrors((e) => ({ ...e, [field]: undefined })); // klaida dingsta pradėjus taisyti
+    setErrors((e) => ({ ...e, [field]: undefined })); // klaida dingsta pradejus taisyti
   };
   const genres = form.genre && !GENRES.includes(form.genre) ? [form.genre, ...GENRES] : GENRES;
 
@@ -60,7 +50,7 @@ function SeriesForm({ open, series, onClose, onSaved }) {
     event.preventDefault();
     if (!validate()) return;
     setSaving(true);
-    // PUT - pilnas pakeitimas, todėl siunčiami visi laukai (tušti -> null)
+    // PUT - siunciam visus laukus
     const body = {
       title: form.title.trim(),
       description: form.description.trim() || null,

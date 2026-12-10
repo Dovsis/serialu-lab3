@@ -2,13 +2,6 @@ import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
-/**
- * Modalinis langas (naudojamas kurimo, redagavimo ir trynimo formoms).
- *  - atvaizduojamas <body> gale (portal), virs viso turinio
- *  - Escape arba paspaudimas ant fono - uzdaro
- *  - fokusas perkeliamas i pirma lauka, Tab "neisbega" is lango, uzdarius grizta atgal
- *  - kol atidarytas, puslapis po juo nesislenka
- */
 export default function Modal({ open, title, icon: Icon, danger = false, size = "md", onClose, children }) {
   const dialogRef = useRef(null);
   const titleId = useId();

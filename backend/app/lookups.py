@@ -1,9 +1,3 @@
-"""
-Pagalbines funkcijos, kurios suranda resursa arba meta 404.
-
-Svarbu: tikrinama HIERARCHIJA. Pvz. epizodas 5 egzistuoja, bet priklauso
-serialui 2 -> uzklausa /series/1/episodes/5 turi grazinti 404.
-"""
 from fastapi import HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -11,7 +5,6 @@ from sqlalchemy.orm import Session
 from app.models import Episode, Review, Series
 from app.schemas import MAX_ID, ErrorMessage
 
-# OpenAPI aprasas 400 atsakymui (POST/PUT, kai body nera validus JSON)
 BAD_REQUEST = {400: {"model": ErrorMessage, "description": "Netaisyklingas JSON"}}
 
 
@@ -20,7 +13,6 @@ def _not_found(what: str) -> HTTPException:
 
 
 def _valid_id(value: int) -> bool:
-    """ID uz PostgreSQL INTEGER ribu negali egzistuoti - iskart 404 (be uzklausos i DB)."""
     return 1 <= value <= MAX_ID
 
 

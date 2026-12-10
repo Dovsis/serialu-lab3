@@ -19,7 +19,7 @@ NOT_FOUND = {
     404: {"model": ErrorMessage, "description": "Serialas, epizodas arba apžvalga nerasta"}
 }
 
-# Rolės, kurios gali trinti BET KURIA apzvalga (moderavimas)
+# gali trinti svetimas apzvalgas
 MODERATION_ROLES = {UserRole.moderator.value, UserRole.admin.value}
 
 
@@ -48,7 +48,6 @@ def list_reviews(
     stmt = (
         select(Review)
         .where(Review.episode_id == episode_id)
-        # autorius ir epizodas uzkraunami viena papildoma uzklausa (ne po viena kiekvienai apzvalgai)
         .options(selectinload(Review.user), selectinload(Review.episode).selectinload(Episode.series))
     )
     if min_rating is not None:
@@ -89,7 +88,7 @@ def create_review(
     db: Session = Depends(get_db),
 ):
     get_episode_or_404(db, series_id, episode_id)
-    # Autorius - IS ZETONO, ne is uzklausos body
+    # autorius is zetono
     review = Review(episode_id=episode_id, user_id=current.id, **data.model_dump())
     db.add(review)
     db.commit()
@@ -115,7 +114,7 @@ def update_review(
     db: Session = Depends(get_db),
 ):
     review = get_review_or_404(db, series_id, episode_id, review_id)
-    # Nuosavybes patikra: rolė cia nepadeda - net admin negali keisti SVETIMO teksto
+    # redaguoti gali tik autorius
     if review.user_id != current.id:
         raise _forbidden("You can only edit your own reviews")
     for field, value in data.model_dump().items():
@@ -139,7 +138,6 @@ def delete_review(
     db: Session = Depends(get_db),
 ):
     review = get_review_or_404(db, series_id, episode_id, review_id)
-    # Savo - visada galima; svetima - tik moderatorius arba admin
     if review.user_id != current.id and current.role not in MODERATION_ROLES:
         raise _forbidden("You can only delete your own reviews")
     db.delete(review)

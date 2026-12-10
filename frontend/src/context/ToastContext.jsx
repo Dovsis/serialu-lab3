@@ -1,9 +1,3 @@
-/**
- * Toast pranesimai: grįžtamasis ryšys apie naudotojo veiksmus (vietoj alert()).
- *   const toast = useToast();
- *   toast.success("Išsaugota", "Serialas atnaujintas.");
- *   toast.error("Nepavyko", err.message);
- */
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
 import { CheckCircle2, Info, X, XCircle } from "lucide-react";
 
@@ -16,7 +10,7 @@ export function ToastProvider({ children }) {
   const idRef = useRef(0);
 
   const dismiss = useCallback((id) => {
-    // pirma "išvažiavimo" animacija, tada pašalinam
+    // pirma animacija, tada salinam
     setToasts((list) => list.map((t) => (t.id === id ? { ...t, leaving: true } : t)));
     setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), 250);
   }, []);
@@ -42,7 +36,7 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={api}>
       {children}
-      {/* aria-live: ekrano skaitytuvai perskaito naujus pranesimus */}
+      {/* aria-live - ekrano skaitytuvams */}
       <div className="toasts" aria-live="polite" aria-atomic="false">
         {toasts.map(({ id, type, title, text, leaving }) => {
           const Icon = ICONS[type];

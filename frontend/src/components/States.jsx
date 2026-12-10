@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import { AlertTriangle, SearchX } from "lucide-react";
 
-/** Krovimo "griaučiai" (skeleton) kortelių tinkleliui */
 export function SkeletonGrid({ count = 8, columns = 4 }) {
   return (
     <div className={`grid grid--${columns}`} aria-busy="true" aria-label="Kraunama">
@@ -32,7 +31,6 @@ export function SkeletonList({ rows = 4 }) {
   );
 }
 
-/** Klaida kraunant (404 - "nerasta", kitos - "nepavyko") */
 export function ErrorState({ error, onRetry }) {
   const notFound = error?.status === 404;
   const Icon = notFound ? SearchX : AlertTriangle;

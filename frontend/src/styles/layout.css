@@ -1,6 +1,3 @@
-/* =====================================================================
-   IŠDĖSTYMAS: konteineris, header, navigacija, hamburger, footer, tinkleliai
-   ===================================================================== */
 .app {
   min-height: 100vh;
   display: flex;
@@ -15,12 +12,11 @@
 }
 
 main.content {
-  flex: 1;                       /* footer visada puslapio apačioje */
+  flex: 1;                       /* footer apačioje */
   padding: var(--space-6) 0 var(--space-8);
 }
 
-/* ------------------------------------------------------------ HEADER
-   Šviesus, permatomas su "blur" efektu, prilimpa viršuje (sticky). */
+/* Header */
 .header {
   position: sticky;
   top: 0;
@@ -50,7 +46,7 @@ main.content {
 .logo svg { transition: transform var(--transition); }
 .logo:hover svg { transform: rotate(-8deg) scale(1.08); }
 
-/* Navigacija: desktop - horizontalūs punktai */
+/* desktop: horizontalus meniu */
 .nav {
   flex: 1;
   display: flex;
@@ -67,7 +63,7 @@ main.content {
   padding: 0;
 }
 
-/* Meniu punktas: ikona + tekstas, pabraukimas "išauga" iš centro (animacija) */
+/* pabraukimas išauga iš centro */
 .nav__link {
   position: relative;
   display: inline-flex;
@@ -110,11 +106,11 @@ main.content {
   gap: var(--space-2);
 }
 
-/* Hamburger mygtukas - desktop'e paslėptas */
+/* hamburger - tik mobiliame */
 .hamburger {
   display: none;
   margin-left: auto;
-  width: 44px;                  /* min. 44x44px paspaudimo zona (prieinamumas) */
+  width: 44px;                  /* min. 44x44 px */
   height: 44px;
   align-items: center;
   justify-content: center;
@@ -129,9 +125,7 @@ main.content {
 .hamburger svg { transition: transform var(--transition); }
 .hamburger[aria-expanded="true"] svg { transform: rotate(90deg); }
 
-/* ------------------------------------------------------------ BREAKPOINT: 768px
-   Mažiau nei 768px - mobili versija: meniu paslepiamas po hamburger mygtuku
-   ir išslenka žemyn (transform + opacity transition). */
+/* Breakpoint: 768px (mobili versija) */
 @media (max-width: 767.98px) {
   .container { padding: 0 var(--space-4); }
 
@@ -150,7 +144,7 @@ main.content {
     border-bottom: 1px solid var(--color-border);
     box-shadow: var(--shadow-lg);
 
-    /* Uždaryta būsena: pakelta aukštyn ir nematoma */
+    /* uždaryta būsena */
     transform: translateY(-12px);
     opacity: 0;
     visibility: hidden;
@@ -177,8 +171,7 @@ main.content {
   main.content { padding: var(--space-5) 0 var(--space-7); }
 }
 
-/* ------------------------------------------------------------ FOOTER
-   Tamsus fonas, šviesus ir smulkesnis tekstas, nuorodos kitos spalvos nei header. */
+/* Footer */
 .footer {
   background: var(--color-footer-bg);
   color: var(--color-footer-text);
@@ -211,7 +204,6 @@ main.content {
   gap: var(--space-2);
 }
 
-/* Nuoroda footer'yje: šviesi, užvedus - pasislenka į dešinę (kitokia nei header) */
 .footer__links a {
   display: inline-flex;
   align-items: center;
@@ -239,7 +231,7 @@ main.content {
   .footer__bottom { flex-direction: column; }
 }
 
-/* ------------------------------------------------------------ TINKLELIAI */
+/* Tinkleliai */
 .page-header {
   display: flex;
   align-items: flex-end;
@@ -256,7 +248,7 @@ main.content {
   display: grid;
   gap: var(--space-5);
 }
-/* Tinklelio elementai gali susitraukti siauriau nei jų turinys (kitaip mobiliame išlenda už ekrano) */
+/* kad mobiliame neišlįstų už ekrano */
 .grid > * { min-width: 0; }
 .grid--2 { grid-template-columns: repeat(2, 1fr); }
 .grid--3 { grid-template-columns: repeat(3, 1fr); }
@@ -274,7 +266,7 @@ main.content {
   .grid--3 { grid-template-columns: 1fr; }
 }
 
-/* ------------------------------------------------------------ NAUDOTOJO "ČIPAS" HEADER'YJE */
+/* Naudotojas header'yje */
 .user-chip {
   display: inline-flex;
   align-items: center;

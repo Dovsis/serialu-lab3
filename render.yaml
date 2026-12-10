@@ -1,5 +1,4 @@
-# Render "Blueprint": aprašo visą infrastruktūrą (Infrastructure as Code).
-# Render -> New -> Blueprint -> pasirinkti šią repozitoriją.
+# Render Blueprint (New -> Blueprint)
 services:
   - type: web
     name: serialai
@@ -8,14 +7,14 @@ services:
     region: frankfurt
     dockerfilePath: ./Dockerfile
     healthCheckPath: /health
-    autoDeploy: true               # kiekvienas git push -> nauja versija automatiškai
+    autoDeploy: true
     envVars:
       - key: DATABASE_URL
         fromDatabase:
           name: serialai-db
           property: connectionString
       - key: SECRET_KEY
-        generateValue: true        # Render sugeneruoja atsitiktinį raktą (niekur nematomas Git'e)
+        generateValue: true
       - key: COOKIE_SECURE
         value: "true"
 
