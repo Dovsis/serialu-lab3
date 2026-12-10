@@ -1,0 +1,3046 @@
+{
+  "info": {
+    "_postman_id": "4385057b-30f3-5bcf-9334-804d4d41bfe1",
+    "name": "Serialų apžvalgų API (lab2: JWT)",
+    "description": "Autentifikacija (register, login, refresh rotacija, logout), autorizacija pagal 3 roles ir nuosavybę, visi CRUD metodai, puslapiavimas, filtrai, hypermedia ir klaidų atvejai (400, 401, 403, 404, 409, 422).\n\nPrieš paleidžiant: `python seed.py --reset` ir `uvicorn app.main:app`.\nPaleisti: Run collection. Eilės tvarka svarbi - žetonai ir ID perduodami kintamaisiais. Refresh žetonas keliauja HttpOnly cookie (Postman cookie jar).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Autentifikacija",
+      "item": [
+        {
+          "name": "Registracija",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"testas_{{runId}}\",\n  \"email\": \"testas_{{runId}}@example.com\",\n  \"password\": \"Testas12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 201 Created\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Content-Type yra application/json\", () => pm.response.to.have.header(\"Content-Type\", \"application/json\"));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Naujam naudotojui suteikiama rolė user\", () => pm.expect(b.role).to.eql(\"user\"));",
+                  "pm.test(\"Atsakyme nėra slaptažodžio\", () => pm.expect(b).to.not.have.property(\"password_hash\"));",
+                  "pm.test(\"Location antraštė\", () => pm.response.to.have.header(\"Location\"));",
+                  "pm.collectionVariables.set(\"newUserId\", b.id);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"runId\", Date.now().toString(36));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registracija: vardas užimtas (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"jonas\",\n  \"email\": \"kitas_{{runId}}@example.com\",\n  \"password\": \"Testas12345\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 409 Conflict\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Registracija su role=admin (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"hacker_{{runId}}\",\n  \"email\": \"hacker_{{runId}}@example.com\",\n  \"password\": \"Testas12345\",\n  \"role\": \"admin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 422 Unprocessable Entity\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Laukas role draudžiamas\", () => pm.expect(pm.response.json().detail[0].type).to.eql(\"extra_forbidden\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Prisijungimas: blogas slaptažodis (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"jonas\",\n  \"password\": \"blogas123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 401 Unauthorized\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Yra WWW-Authenticate antraštė\", () => pm.response.to.have.header(\"WWW-Authenticate\"));",
+                  "pm.test(\"Klaida: Invalid username or password\", () => pm.expect(pm.response.json().detail).to.eql(\"Invalid username or password\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Prisijungimas: nėra naudotojo (401, tas pats tekstas)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"neegzistuoja\",\n  \"password\": \"blogas123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 401 Unauthorized\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Klaida: Invalid username or password\", () => pm.expect(pm.response.json().detail).to.eql(\"Invalid username or password\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Prisijungimas: admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"Slaptazodis123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Content-Type yra application/json\", () => pm.response.to.have.header(\"Content-Type\", \"application/json\"));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Grąžinamas access žetonas ir rolė\", () => {",
+                  "    pm.expect(b.access_token).to.be.a(\"string\");",
+                  "    pm.expect(b.token_type).to.eql(\"bearer\");",
+                  "});",
+                  "pm.collectionVariables.set(\"adminToken\", b.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Prisijungimas: moderatorius",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"moderatorius\",\n  \"password\": \"Slaptazodis123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Content-Type yra application/json\", () => pm.response.to.have.header(\"Content-Type\", \"application/json\"));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Grąžinamas access žetonas ir rolė\", () => {",
+                  "    pm.expect(b.access_token).to.be.a(\"string\");",
+                  "    pm.expect(b.token_type).to.eql(\"bearer\");",
+                  "});",
+                  "pm.collectionVariables.set(\"modToken\", b.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Prisijungimas: ieva (user)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"ieva\",\n  \"password\": \"Slaptazodis123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Content-Type yra application/json\", () => pm.response.to.have.header(\"Content-Type\", \"application/json\"));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Grąžinamas access žetonas ir rolė\", () => {",
+                  "    pm.expect(b.access_token).to.be.a(\"string\");",
+                  "    pm.expect(b.token_type).to.eql(\"bearer\");",
+                  "});",
+                  "pm.collectionVariables.set(\"user2Token\", b.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Prisijungimas: jonas (user)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"jonas\",\n  \"password\": \"Slaptazodis123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Content-Type yra application/json\", () => pm.response.to.have.header(\"Content-Type\", \"application/json\"));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Grąžinamas access žetonas ir rolė\", () => {",
+                  "    pm.expect(b.access_token).to.be.a(\"string\");",
+                  "    pm.expect(b.token_type).to.eql(\"bearer\");",
+                  "});",
+                  "pm.collectionVariables.set(\"userToken\", b.access_token);",
+                  "",
+                  "pm.test(\"Refresh žetonas HttpOnly cookie su Secure ir SameSite\", () => {",
+                  "    const sc = pm.response.headers.get(\"Set-Cookie\");",
+                  "    pm.expect(sc).to.include(\"refresh_token=\");",
+                  "    pm.expect(sc).to.include(\"HttpOnly\");",
+                  "    pm.expect(sc).to.include(\"Secure\");",
+                  "    pm.expect(sc.toLowerCase()).to.include(\"samesite=strict\");",
+                  "    pm.expect(sc).to.include(\"Path=/api/auth\");",
+                  "});",
+                  "pm.test(\"Refresh žetono NĖRA body (tik cookie)\", () => pm.expect(b).to.not.have.property(\"refresh_token\"));",
+                  "pm.collectionVariables.set(\"oldRefresh\", pm.cookies.get(\"refresh_token\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mano profilis (/me)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 200 OK\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Profilis: jonas, rolė user, apžvalgų skaičius\", () => {",
+                  "    pm.expect(b.username).to.eql(\"jonas\");",
+                  "    pm.expect(b.role).to.eql(\"user\");",
+                  "    pm.expect(b.review_count).to.be.a(\"number\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refresh: nauja žetonų pora (cookie)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "refresh"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Išduotas naujas access žetonas\", () => pm.expect(pm.response.json().access_token).to.not.eql(pm.collectionVariables.get(\"userToken\")));",
+                  "pm.test(\"Refresh cookie pakeistas (rotacija)\", () => pm.expect(pm.cookies.get(\"refresh_token\")).to.not.eql(pm.collectionVariables.get(\"oldRefresh\")));",
+                  "pm.collectionVariables.set(\"userToken\", pm.response.json().access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refresh: panaudotas senas cookie = vagystė (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "refresh_token={{oldRefresh}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "refresh"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 401 Unauthorized\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Klaida: Refresh token reuse detected - all sessions revoked\", () => pm.expect(pm.response.json().detail).to.eql(\"Refresh token reuse detected - all sessions revoked\"));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        },
+        {
+          "name": "Refresh: po vagystės atšaukta ir naujausia sesija (401)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "refresh"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 401 Unauthorized\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Serialai",
+      "item": [
+        {
+          "name": "POST sukurti serialą (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/series",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman testas: The Bear\",\n  \"description\": \"Jaunas šefas grįžta į Čikagą perimti šeimos užkandinės.\",\n  \"genre\": \"Komedija-drama\",\n  \"release_year\": 2022\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 201 Created\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Content-Type yra application/json\", () => pm.response.to.have.header(\"Content-Type\", \"application/json\"));",
+                  "pm.test(\"Grąžinama Location antraštė\", () => pm.response.to.have.header(\"Location\"));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Grąžinamas sukurtas serialas\", () => pm.expect(b.title).to.eql(\"Postman testas: The Bear\"));",
+                  "pm.collectionVariables.set(\"seriesId\", b.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET serialų sąrašas (viešas)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/series?page_size=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series"
+              ],
+              "query": [
+                {
+                  "key": "page_size",
+                  "value": "100"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Content-Type yra application/json\", () => pm.response.to.have.header(\"Content-Type\", \"application/json\"));",
+                  "const page = pm.response.json();",
+                  "pm.test(\"Puslapiuoto sąrašo struktūra\", () => pm.expect(page).to.include.keys(\"items\", \"page\", \"page_size\", \"total_items\", \"total_pages\", \"_links\"));",
+                  "pm.test(\"Sąraše yra sukurtas serialas\", () => pm.expect(page.items.map(s => s.id)).to.include(pm.collectionVariables.get(\"seriesId\")));",
+                  "const other = page.items.find(s => s.id !== pm.collectionVariables.get(\"seriesId\"));",
+                  "if (other) pm.collectionVariables.set(\"otherSeriesId\", other.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET vienas serialas (viešas)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/series/{{seriesId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series",
+                "{{seriesId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Teisingas serialas\", () => pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get(\"seriesId\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT atnaujinti serialą (admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/series/{{seriesId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series",
+                "{{seriesId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Postman testas: The Bear (atnaujinta)\",\n  \"genre\": \"Drama\",\n  \"release_year\": 2022\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Atnaujinta\", () => pm.expect(pm.response.json().title).to.include(\"(atnaujinta)\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Epizodai",
+      "item": [
+        {
+          "name": "POST sukurti epizodą (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/series/{{seriesId}}/episodes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series",
+                "{{seriesId}}",
+                "episodes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"season_number\": 1,\n  \"episode_number\": 1,\n  \"title\": \"System\",\n  \"air_date\": \"2022-06-23\",\n  \"duration_minutes\": 28\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 201 Created\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Location antraštė\", () => pm.response.to.have.header(\"Location\"));",
+                  "pm.collectionVariables.set(\"episodeId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET epizodų sąrašas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/series/{{seriesId}}/episodes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series",
+                "{{seriesId}}",
+                "episodes"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Sąraše yra sukurtas epizodas\", () => pm.expect(pm.response.json().items.map(e => e.id)).to.include(pm.collectionVariables.get(\"episodeId\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET vienas epizodas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/series/{{seriesId}}/episodes/{{episodeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series",
+                "{{seriesId}}",
+                "episodes",
+                "{{episodeId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Teisingas epizodas\", () => pm.expect(pm.response.json().title).to.eql(\"System\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT atnaujinti epizodą (admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/series/{{seriesId}}/episodes/{{episodeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series",
+                "{{seriesId}}",
+                "episodes",
+                "{{episodeId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"season_number\": 1,\n  \"episode_number\": 1,\n  \"title\": \"System\",\n  \"air_date\": \"2022-06-23\",\n  \"duration_minutes\": 30\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Atnaujinta\", () => pm.expect(pm.response.json().duration_minutes).to.eql(30));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Apžvalgos",
+      "item": [
+        {
+          "name": "POST parašyti apžvalgą (jonas)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/series/{{seriesId}}/episodes/{{episodeId}}/reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series",
+                "{{seriesId}}",
+                "episodes",
+                "{{episodeId}}",
+                "reviews"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 9,\n  \"content\": \"Įtemptas ir chaotiškas virtuvės pasaulis, puiki vaidyba.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 201 Created\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Location antraštė\", () => pm.response.to.have.header(\"Location\"));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Autorius paimtas iš žetono\", () => pm.expect(b.user.username).to.eql(\"jonas\"));",
+                  "pm.collectionVariables.set(\"reviewId\", b.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET apžvalgų sąrašas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/series/{{seriesId}}/episodes/{{episodeId}}/reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series",
+                "{{seriesId}}",
+                "episodes",
+                "{{episodeId}}",
+                "reviews"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Sąraše yra sukurta apžvalga\", () => pm.expect(pm.response.json().items.map(r => r.id)).to.include(pm.collectionVariables.get(\"reviewId\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET viena apžvalga",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/series/{{seriesId}}/episodes/{{episodeId}}/reviews/{{reviewId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series",
+                "{{seriesId}}",
+                "episodes",
+                "{{episodeId}}",
+                "reviews",
+                "{{reviewId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Teisinga apžvalga\", () => pm.expect(pm.response.json().id).to.eql(pm.collectionVariables.get(\"reviewId\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PUT redaguoti SAVO apžvalgą (jonas)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/series/{{seriesId}}/episodes/{{episodeId}}/reviews/{{reviewId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series",
+                "{{seriesId}}",
+                "episodes",
+                "{{episodeId}}",
+                "reviews",
+                "{{reviewId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 7,\n  \"content\": \"Pakeičiau nuomonę: geras, bet kiek per triukšmingas.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Įvertinimas pakeistas\", () => pm.expect(pm.response.json().rating).to.eql(7));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET mano apžvalgos (/me/reviews)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me/reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me",
+                "reviews"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Visos apžvalgos - jono\", () => pm.response.json().items.forEach(r => pm.expect(r.user.username).to.eql(\"jonas\")));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Autorizacija (401 / 403)",
+      "item": [
+        {
+          "name": "Svečias kuria serialą (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/series",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Svečio serialas\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 401 Unauthorized\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Yra WWW-Authenticate antraštė\", () => pm.response.to.have.header(\"WWW-Authenticate\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "User kuria serialą (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/series",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Userio serialas\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 403 Forbidden\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Klaida: Insufficient permissions\", () => pm.expect(pm.response.json().detail).to.eql(\"Insufficient permissions\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Moderatorius kuria serialą (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{modToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/series",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Moderatoriaus serialas\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 403 Forbidden\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "User trina serialą (403)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/series/{{seriesId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series",
+                "{{seriesId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 403 Forbidden\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "User kuria epizodą (403)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/series/{{seriesId}}/episodes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series",
+                "{{seriesId}}",
+                "episodes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"season_number\": 1,\n  \"episode_number\": 2,\n  \"title\": \"System\",\n  \"air_date\": \"2022-06-23\",\n  \"duration_minutes\": 28\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 403 Forbidden\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Svečias rašo apžvalgą (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/series/{{seriesId}}/episodes/{{episodeId}}/reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series",
+                "{{seriesId}}",
+                "episodes",
+                "{{episodeId}}",
+                "reviews"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 5,\n  \"content\": \"Svečio apžvalga be prisijungimo.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 401 Unauthorized\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Apžvalga kito vardu: user_id body (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user2Token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/series/{{seriesId}}/episodes/{{episodeId}}/reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series",
+                "{{seriesId}}",
+                "episodes",
+                "{{episodeId}}",
+                "reviews"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 5,\n  \"content\": \"Bandau rašyti kito vardu.\",\n  \"user_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 422 Unprocessable Entity\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"user_id laukas draudžiamas\", () => pm.expect(pm.response.json().detail[0].type).to.eql(\"extra_forbidden\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Kitas user redaguoja SVETIMĄ apžvalgą (403)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user2Token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/series/{{seriesId}}/episodes/{{episodeId}}/reviews/{{reviewId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series",
+                "{{seriesId}}",
+                "episodes",
+                "{{episodeId}}",
+                "reviews",
+                "{{reviewId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 1,\n  \"content\": \"Pakeičiu svetimą apžvalgą.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 403 Forbidden\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Klaida: You can only edit your own reviews\", () => pm.expect(pm.response.json().detail).to.eql(\"You can only edit your own reviews\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Kitas user trina SVETIMĄ apžvalgą (403)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{user2Token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/series/{{seriesId}}/episodes/{{episodeId}}/reviews/{{reviewId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series",
+                "{{seriesId}}",
+                "episodes",
+                "{{episodeId}}",
+                "reviews",
+                "{{reviewId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 403 Forbidden\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Klaida: You can only delete your own reviews\", () => pm.expect(pm.response.json().detail).to.eql(\"You can only delete your own reviews\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Moderatorius redaguoja SVETIMĄ apžvalgą (403)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{modToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/series/{{seriesId}}/episodes/{{episodeId}}/reviews/{{reviewId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series",
+                "{{seriesId}}",
+                "episodes",
+                "{{episodeId}}",
+                "reviews",
+                "{{reviewId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 1,\n  \"content\": \"Moderatorius keičia tekstą.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 403 Forbidden\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin redaguoja SVETIMĄ apžvalgą (403)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/series/{{seriesId}}/episodes/{{episodeId}}/reviews/{{reviewId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series",
+                "{{seriesId}}",
+                "episodes",
+                "{{episodeId}}",
+                "reviews",
+                "{{reviewId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 1,\n  \"content\": \"Administratorius keičia tekstą.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 403 Forbidden\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pakeistas žetonas: role=admin (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tamperedToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/series",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Klastotė\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 401 Unauthorized\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Klaida: Invalid token\", () => pm.expect(pm.response.json().detail).to.eql(\"Invalid token\"));"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const [h, p, s] = pm.collectionVariables.get(\"userToken\").split(\".\");",
+                  "const b64d = x => atob(x.replace(/-/g, \"+\").replace(/_/g, \"/\"));",
+                  "const b64e = x => btoa(x).replace(/\\+/g, \"-\").replace(/\\//g, \"_\").replace(/=+$/, \"\");",
+                  "const payload = JSON.parse(b64d(p));",
+                  "payload.role = \"admin\";                       // bandom pasikelti teises",
+                  "pm.collectionVariables.set(\"tamperedToken\", h + \".\" + b64e(JSON.stringify(payload)) + \".\" + s);",
+                  "pm.collectionVariables.set(\"noneToken\", b64e(JSON.stringify({alg: \"none\", typ: \"JWT\"})) + \".\" + b64e(JSON.stringify(payload)) + \".\");"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Žetonas be parašo: alg=none (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{noneToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/series",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Klastotė\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 401 Unauthorized\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Šiukšlės vietoje žetono (401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer abc.def.ghi"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 401 Unauthorized\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Svečias: naudotojų sąrašas (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 401 Unauthorized\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "User: naudotojų sąrašas (403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 403 Forbidden\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Moderatorius: naudotojų sąrašas (403)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{modToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 403 Forbidden\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Naudotojai (admin)",
+      "item": [
+        {
+          "name": "Admin: naudotojų sąrašas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users?role=user&page_size=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ],
+              "query": [
+                {
+                  "key": "role",
+                  "value": "user"
+                },
+                {
+                  "key": "page_size",
+                  "value": "100"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 200 OK\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Tik user rolės naudotojai\", () => b.items.forEach(u => pm.expect(u.role).to.eql(\"user\")));",
+                  "pm.test(\"Yra naujai užregistruotas\", () => pm.expect(b.items.map(u => u.id)).to.include(pm.collectionVariables.get(\"newUserId\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin: vienas naudotojas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{newUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{newUserId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Turi el. paštą ir apžvalgų skaičių\", () => pm.expect(pm.response.json()).to.include.keys(\"email\", \"review_count\", \"_links\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin: pakeisti rolę į moderator",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{newUserId}}/role",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{newUserId}}",
+                "role"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"moderator\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Rolė pakeista\", () => pm.expect(pm.response.json().role).to.eql(\"moderator\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin: neegzistuojanti rolė (422)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{newUserId}}/role",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{newUserId}}",
+                "role"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"role\": \"superadmin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 422 Unprocessable Entity\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin: ištrinti save (403)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "1"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 403 Forbidden\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin: ištrinti naudotoją",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{newUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{newUserId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 204 No Content\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin: ištrintas naudotojas (404)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{newUserId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{newUserId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 404 Not Found\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. Puslapiavimas, filtrai, hypermedia, dashboard",
+      "item": [
+        {
+          "name": "Puslapiavimas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/series?page=1&page_size=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "page_size",
+                  "value": "2"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 200 OK\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"2 elementai, yra next, nėra prev\", () => {",
+                  "    pm.expect(b.items).to.have.lengthOf(2);",
+                  "    pm.expect(b._links.next.href).to.include(\"page=2\");",
+                  "    pm.expect(b._links).to.not.have.property(\"prev\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filtras: žanras",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/series?genre=drama",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series"
+              ],
+              "query": [
+                {
+                  "key": "genre",
+                  "value": "drama"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Visi - drama\", () => pm.response.json().items.forEach(s => pm.expect(s.genre.toLowerCase()).to.include(\"drama\")));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filtras: metų intervalas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/series?year_from=2015&year_to=2019",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series"
+              ],
+              "query": [
+                {
+                  "key": "year_from",
+                  "value": "2015"
+                },
+                {
+                  "key": "year_to",
+                  "value": "2019"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Visi 2015–2019\", () => pm.response.json().items.forEach(s => pm.expect(s.release_year).to.be.within(2015, 2019)));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Hypermedia: epizodo nuorodos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/series/{{seriesId}}/episodes/{{episodeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series",
+                "{{seriesId}}",
+                "episodes",
+                "{{episodeId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"self, series, reviews, collection\", () => pm.expect(pm.response.json()._links).to.include.keys(\"self\", \"series\", \"reviews\", \"collection\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "dashboard"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 200 OK\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Statistika, geriausi serialai, naujausios apžvalgos\", () => {",
+                  "    pm.expect(b.totals).to.include.keys(\"series\", \"episodes\", \"reviews\", \"users\");",
+                  "    pm.expect(b.top_rated_series[0]).to.include.keys(\"average_rating\", \"review_count\");",
+                  "    pm.expect(b.latest_reviews[0]).to.include.keys(\"author\", \"series_title\", \"episode_code\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "8. Klaidų atvejai",
+      "item": [
+        {
+          "name": "404 neegzistuojantis serialas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/series/999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series",
+                "999999"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 404 Not Found\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Klaida: Series not found\", () => pm.expect(pm.response.json().detail).to.eql(\"Series not found\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 epizodas priklauso kitam serialui",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/series/{{otherSeriesId}}/episodes/{{episodeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series",
+                "{{otherSeriesId}}",
+                "episodes",
+                "{{episodeId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 404 Not Found\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Klaida: Episode not found\", () => pm.expect(pm.response.json().detail).to.eql(\"Episode not found\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "404 per didelis ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/series/99999999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series",
+                "99999999999"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 404 Not Found\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "400 sugadintas JSON",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/series",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Sugadintas\",\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 400 Bad Request\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "422 tuščias pavadinimas",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/series",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 422 Unprocessable Entity\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "422 įvertinimas už ribų",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/series/{{seriesId}}/episodes/{{episodeId}}/reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series",
+                "{{seriesId}}",
+                "episodes",
+                "{{episodeId}}",
+                "reviews"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 11,\n  \"content\": \"Įvertinimas per didelis.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 422 Unprocessable Entity\", () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "409 epizodo dublikatas",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/series/{{seriesId}}/episodes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series",
+                "{{seriesId}}",
+                "episodes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"season_number\": 1,\n  \"episode_number\": 1,\n  \"title\": \"System\",\n  \"air_date\": \"2022-06-23\",\n  \"duration_minutes\": 28\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 409 Conflict\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "9. Trynimas",
+      "item": [
+        {
+          "name": "Moderatorius trina SVETIMĄ apžvalgą (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{modToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/series/{{seriesId}}/episodes/{{episodeId}}/reviews/{{reviewId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series",
+                "{{seriesId}}",
+                "episodes",
+                "{{episodeId}}",
+                "reviews",
+                "{{reviewId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 204 No Content\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE epizodas (admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/series/{{seriesId}}/episodes/{{episodeId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series",
+                "{{seriesId}}",
+                "episodes",
+                "{{episodeId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 204 No Content\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "DELETE serialas (admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/series/{{seriesId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series",
+                "{{seriesId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 204 No Content\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Atsakymas be body\", () => pm.expect(pm.response.text()).to.eql(\"\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Ištrintas serialas (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/series/{{seriesId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "series",
+                "{{seriesId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 404 Not Found\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "10. Atsijungimas",
+      "item": [
+        {
+          "name": "Prisijungimas: ieva (logout testui)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"ieva\",\n  \"password\": \"Slaptazodis123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Content-Type yra application/json\", () => pm.response.to.have.header(\"Content-Type\", \"application/json\"));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Grąžinamas access žetonas ir rolė\", () => {",
+                  "    pm.expect(b.access_token).to.be.a(\"string\");",
+                  "    pm.expect(b.token_type).to.eql(\"bearer\");",
+                  "});",
+                  "pm.collectionVariables.set(\"logoutToken\", b.access_token);",
+                  "",
+                  "pm.test(\"Refresh žetonas HttpOnly cookie su Secure ir SameSite\", () => {",
+                  "    const sc = pm.response.headers.get(\"Set-Cookie\");",
+                  "    pm.expect(sc).to.include(\"refresh_token=\");",
+                  "    pm.expect(sc).to.include(\"HttpOnly\");",
+                  "    pm.expect(sc).to.include(\"Secure\");",
+                  "    pm.expect(sc.toLowerCase()).to.include(\"samesite=strict\");",
+                  "    pm.expect(sc).to.include(\"Path=/api/auth\");",
+                  "});",
+                  "pm.test(\"Refresh žetono NĖRA body (tik cookie)\", () => pm.expect(b).to.not.have.property(\"refresh_token\"));",
+                  "pm.collectionVariables.set(\"logoutRefresh\", pm.cookies.get(\"refresh_token\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{logoutToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 204 No Content\", () => pm.response.to.have.status(204));",
+                  "pm.test(\"Refresh cookie ištrintas\", () => pm.expect(pm.response.headers.get(\"Set-Cookie\")).to.include(\"Max-Age=0\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Tas pats access žetonas po logout (401)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{logoutToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 401 Unauthorized\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Klaida: Token has been revoked\", () => pm.expect(pm.response.json().detail).to.eql(\"Token has been revoked\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nukopijuotas refresh cookie po logout (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "refresh_token={{logoutRefresh}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/refresh",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "refresh"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Statusas 401 Unauthorized\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "runId",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "modToken",
+      "value": ""
+    },
+    {
+      "key": "userToken",
+      "value": ""
+    },
+    {
+      "key": "user2Token",
+      "value": ""
+    },
+    {
+      "key": "oldRefresh",
+      "value": ""
+    },
+    {
+      "key": "seriesId",
+      "value": ""
+    },
+    {
+      "key": "otherSeriesId",
+      "value": ""
+    },
+    {
+      "key": "episodeId",
+      "value": ""
+    },
+    {
+      "key": "reviewId",
+      "value": ""
+    },
+    {
+      "key": "newUserId",
+      "value": ""
+    },
+    {
+      "key": "tamperedToken",
+      "value": ""
+    },
+    {
+      "key": "noneToken",
+      "value": ""
+    },
+    {
+      "key": "logoutToken",
+      "value": ""
+    },
+    {
+      "key": "logoutRefresh",
+      "value": ""
+    }
+  ]
+}

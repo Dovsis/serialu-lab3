@@ -1,0 +1,289 @@
+/* =====================================================================
+   PUSLAPIŲ ELEMENTAI: hero, statistika, plakatai, žvaigždutės, epizodai,
+   apžvalgos, filtrai, puslapiavimas, lentelė, skeleton (krovimo animacija)
+   ===================================================================== */
+
+/* ------------------------------------------------------------ HERO */
+.hero {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  align-items: center;
+  gap: var(--space-7);
+  margin-bottom: var(--space-7);
+}
+.hero__eyebrow { margin-bottom: var(--space-3); }
+.hero h1 { font-size: var(--font-size-3xl); line-height: 1.1; }
+.hero h1 span { color: var(--color-primary); }
+.hero p { margin: var(--space-4) 0 var(--space-5); font-size: var(--font-size-lg); color: var(--color-text-muted); max-width: 46ch; }
+.hero__actions { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+.hero__image {
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  animation: rise-in 600ms ease both;
+}
+
+/* ------------------------------------------------------------ STATISTIKA */
+.stat {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.stat__icon {
+  display: inline-flex;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+.stat__value { font-size: var(--font-size-2xl); font-weight: 800; line-height: 1; }
+.stat__label { font-size: var(--font-size-sm); color: var(--color-text-muted); }
+
+.section { margin-top: var(--space-7); }
+.section__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+/* ------------------------------------------------------------ PLAKATAS IR SERIALO KORTELĖ */
+.poster {
+  position: relative;
+  aspect-ratio: 2 / 3;           /* plakato proporcijos išlieka bet kokiu pločiu */
+  overflow: hidden;
+  background: var(--color-surface-alt);
+}
+.poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 400ms ease;
+}
+.poster--fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--color-primary), #9775fa);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 4rem;
+  font-weight: 800;
+}
+
+.series-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  color: var(--color-text);
+}
+.series-card:hover { color: var(--color-text); }
+.series-card:hover .poster img { transform: scale(1.06); }
+.series-card__body { padding: var(--space-3) var(--space-4) var(--space-4); display: flex; flex-direction: column; gap: 6px; }
+.series-card__title { font-size: var(--font-size-base); font-weight: 700; }
+.series-card__meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2); font-size: var(--font-size-sm); color: var(--color-text-muted); }
+.series-card__meta .badge { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; }
+
+/* ------------------------------------------------------------ ŽVAIGŽDUTĖS
+   Įvertinimas 1–10 rodomas 5 žvaigždutėmis: viršutinis (auksinis) sluoksnis
+   apkerpamas pagal procentą, pvz. 8.4 / 10 -> 84% pločio. */
+.stars { display: inline-flex; align-items: center; gap: var(--space-2); }
+.stars__track { position: relative; display: inline-flex; color: #d6dae4; line-height: 0; }
+.stars__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: inline-flex;
+  overflow: hidden;
+  color: var(--color-accent);
+  white-space: nowrap;
+}
+.stars__value { font-weight: 700; font-size: var(--font-size-sm); }
+/* žvaigždutės nesitraukia - siauresnis auksinis sluoksnis jas APKERPA, o ne suspaudžia */
+.stars svg { flex: none; }
+
+/* Įvertinimo įvedimas: 10 radio mygtukų, atrodančių kaip žvaigždutės */
+.rating-input { border: 0; padding: 0; margin: 0; }
+.rating-input__stars { display: flex; flex-wrap: wrap; gap: 2px; }
+.rating-input__star {
+  position: relative;
+  display: inline-flex;
+  padding: 2px;
+  color: #d6dae4;
+  cursor: pointer;
+  transition: transform var(--transition-fast), color var(--transition-fast);
+}
+.rating-input__star input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.rating-input__star--on { color: var(--color-accent); }
+.rating-input__star:hover { transform: scale(1.18); }
+.rating-input__star:has(input:focus-visible) { outline: 3px solid var(--color-primary); border-radius: var(--radius-sm); }
+.rating-input__value { margin-left: var(--space-3); font-weight: 700; align-self: center; }
+
+/* ------------------------------------------------------------ FILTRAI */
+.filters {
+  display: grid;
+  grid-template-columns: 2fr 1.2fr 1fr 1fr auto;
+  align-items: end;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  margin-bottom: var(--space-5);
+  background: var(--color-surface-alt);
+  border-color: transparent;
+  box-shadow: none;
+}
+.filters .field__label { font-size: 0.8125rem; color: var(--color-text-muted); }
+.input-icon { position: relative; }
+.input-icon svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--color-text-muted); pointer-events: none; }
+.input-icon .input { padding-left: 2.5rem; }
+
+@media (max-width: 1023.98px) {
+  .filters { grid-template-columns: 1fr 1fr; }
+  .filters__search { grid-column: 1 / -1; }
+}
+
+/* Piliulės (pvz. sezonų / rolių filtras) */
+.pills { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.pill {
+  padding: 0.35rem 0.875rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.pill:hover { border-color: var(--color-primary); color: var(--color-primary); }
+.pill--active, .pill--active:hover { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+
+/* ------------------------------------------------------------ PUSLAPIAVIMAS */
+.pagination { display: flex; justify-content: center; align-items: center; gap: var(--space-2); margin-top: var(--space-6); flex-wrap: wrap; }
+.pagination__page {
+  min-width: 40px;
+  height: 40px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+.pagination__page:hover:not(:disabled) { border-color: var(--color-primary); color: var(--color-primary); }
+.pagination__page[aria-current="page"] { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
+.pagination__info { color: var(--color-text-muted); font-size: var(--font-size-sm); }
+
+/* ------------------------------------------------------------ SERIALO PUSLAPIS */
+.breadcrumbs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: var(--font-size-sm); color: var(--color-text-muted); margin-bottom: var(--space-4); }
+.breadcrumbs a { color: var(--color-text-muted); }
+.breadcrumbs a:hover { color: var(--color-primary); }
+
+.detail {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: var(--space-6);
+  align-items: start;
+}
+.detail__poster { border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
+.detail__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
+.detail__badges { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0 var(--space-4); }
+.detail__description { color: var(--color-text-muted); font-size: var(--font-size-lg); max-width: 65ch; }
+.actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+
+@media (max-width: 767.98px) {
+  .stat { padding: var(--space-4); gap: var(--space-3); }
+  .stat__icon { padding: var(--space-2); }
+  .stat__value { font-size: var(--font-size-xl); }
+  .hero { grid-template-columns: 1fr; gap: var(--space-5); margin-bottom: var(--space-6); }
+  .hero__image { order: -1; }
+  .hero h1 { font-size: var(--font-size-2xl); }
+  .detail { grid-template-columns: 1fr; }
+  .detail__poster { max-width: 220px; }
+  .filters { grid-template-columns: 1fr 1fr; }
+}
+
+/* Epizodų sąrašas */
+.list { padding: 0; overflow: hidden; }
+.list__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+  transition: background-color var(--transition-fast);
+}
+.list__item:last-child { border-bottom: 0; }
+.list__item:hover { background: var(--color-surface-alt); }
+.episode__code { flex: none; width: 76px; font-weight: 800; color: var(--color-primary); }
+.episode__main { flex: 1; min-width: 0; color: var(--color-text); }
+.episode__main:hover { color: var(--color-primary); }
+.episode__title { font-weight: 700; }
+.episode__meta { font-size: var(--font-size-sm); color: var(--color-text-muted); display: flex; gap: var(--space-3); flex-wrap: wrap; }
+.episode__meta span { display: inline-flex; align-items: center; gap: 4px; }
+
+/* ------------------------------------------------------------ EPIZODO ANTRAŠTĖ IR APŽVALGOS */
+.episode-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+  background: linear-gradient(135deg, var(--color-primary-soft), var(--color-surface));
+}
+.score { text-align: center; }
+.score__value { font-size: 2.5rem; font-weight: 800; line-height: 1; }
+.score__label { font-size: var(--font-size-sm); color: var(--color-text-muted); }
+
+.review { display: flex; flex-direction: column; gap: var(--space-3); animation: rise-in 300ms ease both; }
+.review__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+.review__author { display: flex; align-items: center; gap: var(--space-3); }
+.review__author .avatar { width: 40px; height: 40px; }
+.review__name { font-weight: 700; }
+.review__date { font-size: 0.8125rem; color: var(--color-text-muted); }
+.review__context { font-size: var(--font-size-sm); font-weight: 600; }
+.review__content { white-space: pre-line; }
+.review--own { border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-soft); }
+
+/* Mobili versija: veiksmų mygtukai tik su ikonomis */
+@media (max-width: 767.98px) {
+  .btn__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+  .list__item { padding: var(--space-3) var(--space-4); gap: var(--space-3); }
+  .episode__code { width: auto; }
+}
+
+/* ------------------------------------------------------------ PROFILIS */
+.profile { display: flex; align-items: center; gap: var(--space-5); flex-wrap: wrap; }
+.profile .avatar { width: 72px; height: 72px; font-size: var(--font-size-2xl); }
+.profile__main { flex: 1; }
+.profile__meta { color: var(--color-text-muted); font-size: var(--font-size-sm); }
+
+/* ------------------------------------------------------------ LENTELĖ (admin) */
+/* position: relative - kad absoliučiai pozicionuoti vaikai (pvz. .sr-only) liktų slenkamos srities viduje */
+.table-wrap { position: relative; overflow-x: auto; padding: 0; }
+.table { width: 100%; border-collapse: collapse; font-size: var(--font-size-sm); }
+.table th, .table td { padding: var(--space-3) var(--space-4); text-align: left; border-bottom: 1px solid var(--color-border); white-space: nowrap; }
+.table th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-muted); background: var(--color-surface-alt); }
+.table tbody tr { transition: background-color var(--transition-fast); }
+.table tbody tr:hover { background: var(--color-surface-alt); }
+.table .select { padding: 0.4rem 2.2rem 0.4rem 0.6rem; font-size: var(--font-size-sm); width: auto; }
+
+/* ------------------------------------------------------------ SKELETON (krovimo animacija)
+   Kol duomenys kraunasi - pilki blokai su bėgančiu šviesos ruožu (shimmer). */
+.skeleton {
+  border-radius: var(--radius-md);
+  background: linear-gradient(90deg, #eceef3 25%, #f6f7fa 50%, #eceef3 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.3s linear infinite;
+}
+.skeleton--text { height: 14px; margin: 8px 0; }
+.skeleton--title { height: 28px; width: 50%; margin-bottom: 12px; }
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+/* Elementų atsiradimas paeiliui (kortelės tinklelyje) */
+.fade-in { animation: rise-in 400ms ease both; }

@@ -1,0 +1,71 @@
+/* =====================================================================
+   BAZINIAI STILIAI: reset, tipografija, paveikslėliai, prieinamumas
+   ===================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  line-height: 1.6;
+  color: var(--color-text);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  margin: 0;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+h1 { font-size: var(--font-size-2xl); font-weight: 800; }
+h2 { font-size: var(--font-size-xl); }
+h3 { font-size: var(--font-size-lg); }
+p { margin: 0; }
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+a:hover { color: var(--color-primary-hover); }
+
+/* Paveikslėliai prisitaiko prie konteinerio: niekada neišlips už jo ribų,
+   o sumažėjus langui - proporcingai mažėja. */
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Prieinamumas: aiškus fokuso žymeklis naršant klaviatūra (Tab) */
+:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Tekstas tik ekrano skaitytuvams (nematomas, bet perskaitomas) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+/* Naudotojams, kurie OS nustatymuose išjungė animacijas */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,195 @@
+/* =====================================================================
+   FORMOS: laukai, etiketės, klaidos, slaptažodžio rodymas, checkbox
+   Visos formos atrodo vienodai: etiketė virš lauko, pagalba / klaida po juo.
+   ===================================================================== */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4);
+}
+@media (max-width: 479.98px) {
+  .form-row { grid-template-columns: 1fr; }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field__label {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text);
+}
+.field__label .required { color: var(--color-danger); margin-left: 2px; }
+
+.field__hint {
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+.field__error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-danger);
+  animation: shake 300ms ease;
+}
+
+/* Visi tekstiniai laukai, select ir textarea - vienodo stiliaus */
+.input,
+.select,
+.textarea {
+  width: 100%;
+  padding: 0.7rem 0.875rem;
+  font: inherit;
+  font-size: var(--font-size-base);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+.input::placeholder,
+.textarea::placeholder { color: #9aa1b2; }
+
+.input:hover,
+.select:hover,
+.textarea:hover { border-color: #c5cbd9; }
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px var(--color-primary-soft);
+}
+
+.field--invalid .input,
+.field--invalid .select,
+.field--invalid .textarea {
+  border-color: var(--color-danger);
+}
+.field--invalid .input:focus,
+.field--invalid .textarea:focus { box-shadow: 0 0 0 4px var(--color-danger-soft); }
+
+.textarea { min-height: 120px; resize: vertical; line-height: 1.5; }
+
+.select {
+  appearance: none;
+  padding-right: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235b6478' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.875rem center;
+  cursor: pointer;
+}
+
+/* Laukas su ikona viduje (pvz. slaptažodžio rodymo mygtukas) */
+.input-group { position: relative; }
+.input-group .input { padding-right: 3rem; }
+.input-group__button {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: inline-flex;
+  padding: 6px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.input-group__button:hover { color: var(--color-text); background: var(--color-surface-alt); }
+
+/* Checkbox su tekstu */
+.checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+.checkbox input {
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+/* Bendra formos klaida (pvz. "neteisingas slaptažodis") */
+.form-alert {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+}
+
+/* ------------------------------------------------------------ AUTH PUSLAPIAI */
+.auth-page {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-6) 0;
+}
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  padding: var(--space-6);
+  animation: rise-in 400ms ease both;
+}
+.auth-card__header { text-align: center; margin-bottom: var(--space-5); }
+.auth-card__icon {
+  display: inline-flex;
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  margin-bottom: var(--space-3);
+}
+.auth-card__header p { color: var(--color-text-muted); margin-top: var(--space-1); }
+.auth-card__footer {
+  margin-top: var(--space-5);
+  text-align: center;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+/* Krovimo indikatorius mygtuke */
+.spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+
+/* ------------------------------------------------------------ ANIMACIJOS (@keyframes) */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}

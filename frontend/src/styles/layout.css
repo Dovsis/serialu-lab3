@@ -1,0 +1,315 @@
+/* =====================================================================
+   IŠDĖSTYMAS: konteineris, header, navigacija, hamburger, footer, tinkleliai
+   ===================================================================== */
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container-width);
+  margin: 0 auto;
+  padding: 0 var(--space-5);
+}
+
+main.content {
+  flex: 1;                       /* footer visada puslapio apačioje */
+  padding: var(--space-6) 0 var(--space-8);
+}
+
+/* ------------------------------------------------------------ HEADER
+   Šviesus, permatomas su "blur" efektu, prilimpa viršuje (sticky). */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.header__inner {
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-lg);
+  font-weight: 800;
+  color: var(--color-text);
+  letter-spacing: -0.02em;
+}
+.logo:hover { color: var(--color-text); }
+.logo svg { transition: transform var(--transition); }
+.logo:hover svg { transform: rotate(-8deg) scale(1.08); }
+
+/* Navigacija: desktop - horizontalūs punktai */
+.nav {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+}
+
+.nav__links {
+  display: flex;
+  gap: var(--space-1);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Meniu punktas: ikona + tekstas, pabraukimas "išauga" iš centro (animacija) */
+.nav__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+.nav__link::after {
+  content: "";
+  position: absolute;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: 2px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-primary);
+  transform: scaleX(0);
+  transition: transform var(--transition);
+}
+.nav__link:hover {
+  color: var(--color-text);
+  background: var(--color-surface-alt);
+}
+.nav__link.active {
+  color: var(--color-primary);
+}
+.nav__link.active::after,
+.nav__link:hover::after {
+  transform: scaleX(1);
+}
+
+.nav__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Hamburger mygtukas - desktop'e paslėptas */
+.hamburger {
+  display: none;
+  margin-left: auto;
+  width: 44px;                  /* min. 44x44px paspaudimo zona (prieinamumas) */
+  height: 44px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+.hamburger:hover { background: var(--color-surface-alt); }
+.hamburger svg { transition: transform var(--transition); }
+.hamburger[aria-expanded="true"] svg { transform: rotate(90deg); }
+
+/* ------------------------------------------------------------ BREAKPOINT: 768px
+   Mažiau nei 768px - mobili versija: meniu paslepiamas po hamburger mygtuku
+   ir išslenka žemyn (transform + opacity transition). */
+@media (max-width: 767.98px) {
+  .container { padding: 0 var(--space-4); }
+
+  .hamburger { display: inline-flex; }
+
+  .nav {
+    position: absolute;
+    top: var(--header-height);
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-4);
+    padding: var(--space-4);
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+    box-shadow: var(--shadow-lg);
+
+    /* Uždaryta būsena: pakelta aukštyn ir nematoma */
+    transform: translateY(-12px);
+    opacity: 0;
+    visibility: hidden;
+    transition: transform var(--transition), opacity var(--transition), visibility var(--transition);
+  }
+  .nav.nav--open {
+    transform: translateY(0);
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .nav__links { flex-direction: column; gap: 0; }
+  .nav__link {
+    width: 100%;
+    padding: var(--space-3);
+    font-size: var(--font-size-base);
+  }
+  .nav__link::after { display: none; }
+  .nav__link.active { background: var(--color-primary-soft); }
+
+  .nav__actions { flex-direction: column; align-items: stretch; }
+  .nav__actions .btn { justify-content: center; }
+
+  main.content { padding: var(--space-5) 0 var(--space-7); }
+}
+
+/* ------------------------------------------------------------ FOOTER
+   Tamsus fonas, šviesus ir smulkesnis tekstas, nuorodos kitos spalvos nei header. */
+.footer {
+  background: var(--color-footer-bg);
+  color: var(--color-footer-text);
+  font-size: var(--font-size-sm);
+  padding: var(--space-7) 0 var(--space-5);
+}
+
+.footer__grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: var(--space-6);
+}
+
+.footer .logo { color: var(--color-footer-heading); margin-bottom: var(--space-3); }
+.footer__text { max-width: 36ch; }
+
+.footer__heading {
+  color: var(--color-footer-heading);
+  font-size: var(--font-size-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: var(--space-3);
+}
+
+.footer__links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* Nuoroda footer'yje: šviesi, užvedus - pasislenka į dešinę (kitokia nei header) */
+.footer__links a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-footer-text);
+  transition: color var(--transition-fast), transform var(--transition-fast);
+}
+.footer__links a:hover {
+  color: #fff;
+  transform: translateX(4px);
+}
+
+.footer__bottom {
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 767.98px) {
+  .footer__grid { grid-template-columns: 1fr; gap: var(--space-5); }
+  .footer__bottom { flex-direction: column; }
+}
+
+/* ------------------------------------------------------------ TINKLELIAI */
+.page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-5);
+}
+.page-header p { color: var(--color-text-muted); margin-top: var(--space-1); }
+
+.stack { display: flex; flex-direction: column; gap: var(--space-5); }
+
+.grid {
+  display: grid;
+  gap: var(--space-5);
+}
+/* Tinklelio elementai gali susitraukti siauriau nei jų turinys (kitaip mobiliame išlenda už ekrano) */
+.grid > * { min-width: 0; }
+.grid--2 { grid-template-columns: repeat(2, 1fr); }
+.grid--3 { grid-template-columns: repeat(3, 1fr); }
+.grid--4 { grid-template-columns: repeat(4, 1fr); }
+
+@media (max-width: 1023.98px) {
+  .grid--4 { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 767.98px) {
+  .grid { gap: var(--space-4); }
+  .grid--3, .grid--4 { grid-template-columns: repeat(2, 1fr); }
+  .grid--2 { grid-template-columns: 1fr; }
+}
+@media (max-width: 479.98px) {
+  .grid--3 { grid-template-columns: 1fr; }
+}
+
+/* ------------------------------------------------------------ NAUDOTOJO "ČIPAS" HEADER'YJE */
+.user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 4px var(--space-3) 4px 4px;
+  border-radius: var(--radius-full);
+  color: var(--color-text);
+  transition: background-color var(--transition-fast);
+}
+.user-chip:hover { background: var(--color-surface-alt); color: var(--color-text); }
+.user-chip__text { display: flex; flex-direction: column; line-height: 1.15; }
+.user-chip__name { font-weight: 700; font-size: var(--font-size-sm); }
+.user-chip__role { font-size: 0.75rem; color: var(--color-text-muted); }
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--color-primary), #748ffc);
+  color: #fff;
+  font-weight: 700;
+}
+
+.page-loader {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-8) 0;
+  color: var(--color-primary);
+}
+.page-loader .spinner { width: 32px; height: 32px; border-width: 3px; }
+
+@media (max-width: 767.98px) {
+  .user-chip { padding: var(--space-2); border-radius: var(--radius-md); background: var(--color-surface-alt); }
+}

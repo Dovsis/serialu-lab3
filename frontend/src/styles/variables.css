@@ -1,0 +1,74 @@
+/* =====================================================================
+   DIZAINO SISTEMA (design tokens)
+   Visos spalvos, tarpai, šešėliai ir šriftai apibrėžti VIENOJE vietoje.
+   Pakeitus reikšmę čia, ji pasikeičia visoje svetainėje.
+   ===================================================================== */
+:root {
+  /* --- Spalvų paletė (šviesi, švari) ---
+     Pagrindinė: mėlyna (veiksmai, nuorodos)
+     Akcentas:   auksinė (įvertinimų žvaigždutės)
+     Būsenos:    žalia (sėkmė), raudona (klaida / trynimas)
+     Neutralios: šaltai pilkos su mėlynu atspalviu - dera su pagrindine */
+  --color-primary: #3b5bdb;
+  --color-primary-hover: #2f4ac0;
+  --color-primary-soft: #edf2ff;
+  --color-accent: #f59f00;
+  --color-accent-soft: #fff4d6;
+  --color-success: #2b8a3e;
+  --color-success-soft: #ebfbee;
+  --color-danger: #c92a2a;
+  --color-danger-soft: #fff0f0;
+
+  --color-bg: #f7f8fb;            /* puslapio fonas */
+  --color-surface: #ffffff;       /* kortelės, modaliniai langai */
+  --color-surface-alt: #f1f3f9;   /* antrinis fonas (filtrai, header) */
+  --color-border: #e1e5ee;
+  --color-text: #1c2233;
+  --color-text-muted: #5b6478;    /* kontrastas su fonu > 4.5:1 (WCAG AA) */
+
+  /* Footer - tamsus (kitoks stilius nei header ir turinys) */
+  --color-footer-bg: #1c2233;
+  --color-footer-text: #c6cbd8;
+  --color-footer-heading: #ffffff;
+
+  /* --- Šriftai --- */
+  --font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-size-sm: 0.875rem;   /* 14px */
+  --font-size-base: 1rem;     /* 16px */
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.5rem;
+  --font-size-2xl: 2rem;
+  --font-size-3xl: 2.75rem;
+
+  /* --- Tarpai (8px tinklelis: visi tarpai yra 4/8 kartotiniai) --- */
+  --space-1: 0.25rem;  /*  4px */
+  --space-2: 0.5rem;   /*  8px */
+  --space-3: 0.75rem;  /* 12px */
+  --space-4: 1rem;     /* 16px */
+  --space-5: 1.5rem;   /* 24px */
+  --space-6: 2rem;     /* 32px */
+  --space-7: 3rem;     /* 48px */
+  --space-8: 4rem;     /* 64px */
+
+  /* --- Formos --- */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-full: 999px;
+
+  --shadow-sm: 0 1px 2px rgba(28, 34, 51, 0.06), 0 1px 3px rgba(28, 34, 51, 0.08);
+  --shadow-md: 0 4px 12px rgba(28, 34, 51, 0.08);
+  --shadow-lg: 0 12px 32px rgba(28, 34, 51, 0.14);
+
+  /* --- Išdėstymas --- */
+  --container-width: 1200px;
+  --header-height: 68px;
+
+  /* --- Animacijos --- */
+  --transition-fast: 150ms ease;
+  --transition: 250ms ease;
+}
+
+/* Lūžio taškas (breakpoint) yra 768px.
+   CSS kintamųjų negalima naudoti @media sąlygose, todėl jis rašomas tiesiogiai:
+   @media (max-width: 767.98px) { ... } - mobili versija. */
