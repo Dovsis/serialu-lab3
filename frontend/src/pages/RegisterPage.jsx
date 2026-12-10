@@ -19,7 +19,10 @@ export default function RegisterPage() {
   if (user) return <Navigate to="/" replace />;
 
   const update = (field) => (e) => {
-    setForm({ ...form, [field]: e.target.type === "checkbox" ? e.target.checked : e.target.value });
+    // Funkcinis atnaujinimas (f => ...): visada remiasi NAUJAUSIA būsena, ne ta,
+    // kuri buvo paskutinio atvaizdavimo metu (kitaip greitai rašant galima prarasti reikšmes).
+    const value = e.target.type === "checkbox" ? e.target.checked : e.target.value;
+    setForm((f) => ({ ...f, [field]: value }));
     setErrors((e) => ({ ...e, [field]: undefined }));
   };
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { MessageSquarePlus, Send } from "lucide-react";
 import Modal from "../Modal.jsx";
 import FormField from "../FormField.jsx";
@@ -10,20 +10,23 @@ import { useToast } from "../../context/ToastContext.jsx";
  * Apžvalgos rašymas / redagavimas. Autorius NEsiunčiamas - serveris jį ima iš žetono.
  * Įvesties tipai: radio (žvaigždutės), textarea.
  */
-export default function ReviewFormModal({ open, seriesId, episodeId, review, onClose, onSaved }) {
+/**
+ * Forma sukuriama IŠ NAUJO kiekvieną kartą atidarius langą: pradinės reikšmės
+ * nustatomos vieną kartą (useState), todėl fone atsinaujinę duomenys
+ * nebeištrina to, ką naudotojas jau įvedė.
+ */
+export default function ReviewFormModal(props) {
+  if (!props.open) return null;
+  return <ReviewForm {...props} />;
+}
+
+function ReviewForm({ open, seriesId, episodeId, review, onClose, onSaved }) {
   const editing = !!review;
   const toast = useToast();
-  const [rating, setRating] = useState(0);
-  const [content, setContent] = useState("");
+  const [rating, setRating] = useState(review?.rating ?? 0);
+  const [content, setContent] = useState(review?.content ?? "");
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    if (!open) return;
-    setRating(review?.rating ?? 0);
-    setContent(review?.content ?? "");
-    setErrors({});
-  }, [open, review]);
 
   function validate() {
     const e = {};

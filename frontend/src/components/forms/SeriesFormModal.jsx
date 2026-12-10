@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Clapperboard, Save } from "lucide-react";
 import Modal from "../Modal.jsx";
 import FormField from "../FormField.jsx";
@@ -13,25 +13,35 @@ const CURRENT_YEAR = new Date().getFullYear();
  * Serialo kūrimo / redagavimo forma (tik admin).
  * Įvesties tipai: text, textarea, select, number, url.
  */
-export default function SeriesFormModal({ open, series, onClose, onSaved }) {
+/**
+ * Forma sukuriama IŠ NAUJO kiekvieną kartą atidarius langą: pradinės reikšmės
+ * nustatomos vieną kartą (useState), todėl fone atsinaujinę duomenys
+ * nebeištrina to, ką naudotojas jau įvedė.
+ */
+export default function SeriesFormModal(props) {
+  if (!props.open) return null;
+  return <SeriesForm {...props} />;
+}
+
+function SeriesForm({ open, series, onClose, onSaved }) {
   const editing = !!series;
   const toast = useToast();
-  const [form, setForm] = useState(EMPTY);
+  const [form, setForm] = useState(() =>
+    series
+      ? {
+          title: series.title, description: series.description ?? "", genre: series.genre ?? "",
+          release_year: series.release_year ?? "", image_url: series.image_url ?? "",
+        }
+      : EMPTY
+  );
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    if (open) {
-      setForm(series ? {
-        title: series.title, description: series.description ?? "", genre: series.genre ?? "",
-        release_year: series.release_year ?? "", image_url: series.image_url ?? "",
-      } : EMPTY);
-      setErrors({});
-    }
-  }, [open, series]);
-
   const update = (field) => (e) => {
-    setForm({ ...form, [field]: e.target.value });
+    // Funkcinis atnaujinimas (f => ...): visada remiasi NAUJAUSIA būsena, ne ta,
+    // kuri buvo paskutinio atvaizdavimo metu (kitaip greitai rašant galima prarasti reikšmes).
+    const value = e.target.value;
+    setForm((f) => ({ ...f, [field]: value }));
     setErrors((e) => ({ ...e, [field]: undefined })); // klaida dingsta pradėjus taisyti
   };
   const genres = form.genre && !GENRES.includes(form.genre) ? [form.genre, ...GENRES] : GENRES;

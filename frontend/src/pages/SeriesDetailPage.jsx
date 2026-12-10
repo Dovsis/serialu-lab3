@@ -30,7 +30,10 @@ export default function SeriesDetailPage() {
   const seasons = useMemo(() => [...new Set(allEpisodes.map((e) => e.season_number))], [allEpisodes]);
   const shown = season ? allEpisodes.filter((e) => e.season_number === season) : allEpisodes;
   const last = allEpisodes[allEpisodes.length - 1];
-  const nextNumbers = last ? { season: last.season_number, episode: last.episode_number + 1 } : { season: 1, episode: 1 };
+  // useMemo: tas pats objektas tarp atvaizdavimų, kitaip atidaryta epizodo forma persikrautų
+  const nextSeason = last ? last.season_number : 1;
+  const nextEpisode = last ? last.episode_number + 1 : 1;
+  const nextNumbers = useMemo(() => ({ season: nextSeason, episode: nextEpisode }), [nextSeason, nextEpisode]);
 
   if (series.error) return <ErrorState error={series.error} onRetry={series.reload} />;
   if (!series.data) return <SkeletonList rows={3} />;

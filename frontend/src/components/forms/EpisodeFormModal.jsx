@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Film, Save } from "lucide-react";
 import Modal from "../Modal.jsx";
 import FormField from "../FormField.jsx";
@@ -9,27 +9,38 @@ import { useToast } from "../../context/ToastContext.jsx";
  * Epizodo kūrimo / redagavimo forma (tik admin).
  * Įvesties tipai: number, text, textarea, date, range (slankiklis).
  */
-export default function EpisodeFormModal({ open, seriesId, episode, nextNumbers, onClose, onSaved }) {
+/**
+ * Forma sukuriama IŠ NAUJO kiekvieną kartą atidarius langą: pradinės reikšmės
+ * nustatomos vieną kartą (useState), todėl fone atsinaujinę duomenys
+ * nebeištrina to, ką naudotojas jau įvedė.
+ */
+export default function EpisodeFormModal(props) {
+  if (!props.open) return null;
+  return <EpisodeForm {...props} />;
+}
+
+function EpisodeForm({ open, seriesId, episode, nextNumbers, onClose, onSaved }) {
   const editing = !!episode;
   const toast = useToast();
-  const [form, setForm] = useState({});
+  const [form, setForm] = useState(() =>
+    episode
+      ? {
+          season_number: episode.season_number, episode_number: episode.episode_number, title: episode.title,
+          description: episode.description ?? "", air_date: episode.air_date ?? "", duration_minutes: episode.duration_minutes ?? 45,
+        }
+      : {
+          season_number: nextNumbers?.season ?? 1, episode_number: nextNumbers?.episode ?? 1, title: "",
+          description: "", air_date: "", duration_minutes: 45,
+        }
+  );
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    if (!open) return;
-    setForm(episode ? {
-      season_number: episode.season_number, episode_number: episode.episode_number, title: episode.title,
-      description: episode.description ?? "", air_date: episode.air_date ?? "", duration_minutes: episode.duration_minutes ?? 45,
-    } : {
-      season_number: nextNumbers?.season ?? 1, episode_number: nextNumbers?.episode ?? 1, title: "",
-      description: "", air_date: "", duration_minutes: 45,
-    });
-    setErrors({});
-  }, [open, episode, nextNumbers]);
-
   const update = (field) => (e) => {
-    setForm({ ...form, [field]: e.target.value });
+    // Funkcinis atnaujinimas (f => ...): visada remiasi NAUJAUSIA būsena, ne ta,
+    // kuri buvo paskutinio atvaizdavimo metu (kitaip greitai rašant galima prarasti reikšmes).
+    const value = e.target.value;
+    setForm((f) => ({ ...f, [field]: value }));
     setErrors((e) => ({ ...e, [field]: undefined }));
   };
 
